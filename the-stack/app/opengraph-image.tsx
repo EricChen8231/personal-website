@@ -104,7 +104,7 @@ export default async function OG() {
           }}
         >
           <div style={{ width: 10, height: 10, background: '#3fb950', borderRadius: 999 }} />
-          <div style={{ display: 'flex' }}>available for full-time</div>
+          <div style={{ display: 'flex' }}>joining intel · 2027</div>
         </div>
       </div>
     ),

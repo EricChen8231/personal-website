@@ -1,7 +1,7 @@
 import StackClient from '@/components/StackClient';
 
 const STACK_ROWS = [
-  ['L7', 'Application', 'end-to-end APIs · ML pipelines · CUDA inference'],
+  ['L7', 'Application', 'EDA tooling · APIs · ML pipelines · CUDA'],
   ['L6', 'Network',     'TCP/IP · routing protocols · raw packet I/O'],
   ['L5', 'Compiler',    'C · C++ · Rust · Python · TypeScript · RISC-V ASM'],
   ['L4', 'Arch',        'OoO pipelines · branch prediction · gem5 research'],
@@ -20,74 +20,62 @@ export default function Page() {
       <StackClient />
       <div id="content">
 
-        {/* ── HERO (editorial lab-notebook page) ── */}
+        {/* ── HERO (Pixel Quest title screen) ── */}
         <section id="hero">
-          <div className="hero-page">
-            <div className="hero-page-head">
-              <span>Field notes — portfolio</span>
-              <span>L1 → L7</span>
-            </div>
-
-            <div className="hero-page-body">
-              <div className="hero-eyebrow">Entry · Summer 2026</div>
-
-              <div className="hero-name-row">
-                <h1 className="hero-name">Eric Chen</h1>
-                <div className="hero-margin-note">
-                  <div className="note-hire">← available for full-time</div>
-                  <div className="note-loc">Los Angeles, CA</div>
-                </div>
+          <div className="hero-grid">
+            <div className="hero-page px-box">
+              <div className="hero-eyebrow">★ New game — 2027 season</div>
+              <h1 className="hero-name">Eric Chen</h1>
+              <div className="hero-tagline">From 45nm CMOS cells to production APIs.</div>
+              <div className="hero-meta">USC Viterbi · B.S. CECS · M.S. ECE · Los Angeles</div>
+              <div className="hero-status">
+                <span className="blink-dot" aria-hidden="true">■</span>
+                Joining Intel full-time in 2027 · incoming CPU Physical Design intern
               </div>
-
-              <div className="hero-tagline">
-                From 45nm CMOS cells to production APIs.
-              </div>
-              <div className="hero-meta">USC Viterbi · B.S. CECS · M.S. EE</div>
-
-              <div className="hero-divider" />
-
               <div className="hero-skills">{HERO_TAGS.join(' · ')}</div>
-
-              {/* Quick links — always-visible escape hatch, no scrolling or terminal required */}
-              <div className="hero-links">
-                <a href="/personal-website/resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
-                <span className="sep">—</span>
-                <a href="mailto:echen823@usc.edu">Email</a>
-                <span className="sep">—</span>
-                <a href="https://linkedin.com/in/ericchen823" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-                <span className="sep">—</span>
-                <a href="https://github.com/ericchen8231" target="_blank" rel="noopener noreferrer">GitHub</a>
-              </div>
-
               <div className="hero-prompt">
                 <span className="prompt-pct">%</span>
                 <span id="hero-cmd" /><span id="hero-cursor-el" />
               </div>
             </div>
 
-            <div className="hero-page-foot">
-              <span className="scroll-hint">continue reading ↓</span>
-              <span>fig. 1 — system overview</span>
-            </div>
+            <nav className="hero-menu px-box" aria-label="Contact">
+              <div className="menu-head">Menu</div>
+              <a href="/personal-website/resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
+              <a href="mailto:echen823@usc.edu">Email</a>
+              <a href="https://linkedin.com/in/ericchen823" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <a href="https://github.com/ericchen8231" target="_blank" rel="noopener noreferrer">GitHub</a>
+              <div className="menu-foot"><span className="scroll-hint">▼ press scroll to start</span></div>
+            </nav>
           </div>
         </section>
 
         {/* ── NOW ── */}
         <section className="section" id="sec-now">
           <div className="section-inner">
-            <div className="layer-tag">Now — <span>Current Work</span></div>
+            <div className="layer-tag">Quest log — <span>Current</span></div>
             <div className="section-title">What I&apos;m building</div>
-            <div className="section-sub">summer 2026</div>
+            <div className="section-sub">fall 2026 → 2027</div>
             <div className="project-list">
               <div className="project-item">
-                <div className="project-name">Development Tools SWE Graduate Intern — Intel</div>
-                <div className="project-tech">Python · Cadence Virtuoso · EDA</div>
-                <div className="project-desc">Developing graph-based algorithms to convert Cadence netlist outputs into structured connectivity features. Engineered global-histogram features and random forest models to predict layer assignments, with automated design-rule checks validating predictions against layout-derived ground truth.</div>
+                <div className="project-name">Design Automation &amp; DevOps Software Engineer — Intel</div>
+                <div className="project-tech">Full-time offer accepted · starts after graduation, 2027</div>
+                <div className="project-desc">Returning to Intel full-time to build design-automation and DevOps tooling for silicon teams.</div>
               </div>
               <div className="project-item">
-                <div className="project-name">AI Engineer Fellow — Handshake AI</div>
-                <div className="project-tech">Python · PyTorch · Docker · CI/CD</div>
-                <div className="project-desc">Fine-tuning LLMs for code generation via supervised learning on open-source codebases. Curating gold-standard demonstrations for functional correctness and multi-file reasoning, evaluating outputs against benchmarks, and building CI/CD pipelines for autonomous regression testing across model versions.</div>
+                <div className="project-name">CPU Physical Design Engineering Intern — Intel</div>
+                <div className="project-tech">Incoming internship · physical design</div>
+                <div className="project-desc">Next stop on the stack: CPU physical design, working with the design-automation team that I join full-time afterwards.</div>
+              </div>
+              <div className="project-item">
+                <div className="project-name">AI Engineer Fellow — Mercor</div>
+                <div className="project-tech">Python · CUDA · LLM evaluation</div>
+                <div className="project-desc">Building evaluation infrastructure for LLM-generated CUDA kernels — correctness and performance checks for model-written GPU code.</div>
+              </div>
+              <div className="project-item">
+                <div className="project-name">Course Producer, EE477L — USC</div>
+                <div className="project-tech">CMOS logic · Virtuoso · DRC/LVS · SPICE</div>
+                <div className="project-desc">MOS VLSI Circuit Design, Fall 2026. Weekly mentoring sessions and office hours, debugging student layouts and designs.</div>
               </div>
               <div className="project-item">
                 <div className="project-name">Parallel MCCFR — NLH Poker Solver</div>
@@ -95,18 +83,12 @@ export default function Page() {
                 <div className="project-desc">Poker AI approximating Nash equilibrium via Monte Carlo CFR self-play and Linear CFR+ (the algorithm behind Pluribus). Ported to CUDA C++ for 65k simultaneous games per A100 kernel — high-throughput parallel self-play. Live-play bot with hash-based strategy lookup for sub-microsecond decision latency.</div>
                 <a href="https://github.com/ericchen8231/cuda-mccfr" target="_blank" rel="noopener noreferrer" className="project-link">github ↗</a>
               </div>
-              <div className="project-item">
-                <div className="project-name">This site</div>
-                <div className="project-tech">Next.js · TypeScript · Canvas · Zero dependencies</div>
-                <div className="project-desc">Iterating on a portfolio that visualizes every layer from transistor to API — each section has a live animation that shows what&apos;s actually happening at that abstraction level.</div>
-              </div>
             </div>
             <div className="open-to">
-              <span className="open-to-label">open to:</span>
-              <span className="tag active">Systems Eng</span>
-              <span className="tag active">Hardware Design</span>
-              <span className="tag active">ML Infra</span>
-              <span className="tag">Research roles</span>
+              <span className="open-to-label">cleared:</span>
+              <span className="tag">Intel · Dev Tools SWE Intern ’26</span>
+              <span className="tag">MUJI USA ’25</span>
+              <span className="tag">CP · CS353</span>
             </div>
           </div>
         </section>
@@ -119,6 +101,11 @@ export default function Page() {
             <div className="section-sub">where humans meet systems</div>
             <div className="section-desc">Production APIs, end-to-end apps, and ML pipelines — the surface where commands enter the machine.</div>
             <div className="project-list">
+              <div className="project-item">
+                <div className="project-name">Development Tools SWE Graduate Intern — Intel, 2026</div>
+                <div className="project-tech">Python · EDA · Quantus · StarRC · Calibre</div>
+                <div className="project-desc">Interconnect Modeling &amp; Collateral team (PEX and EMIR), Santa Clara. Developed graph-based algorithms to convert netlist outputs into structured connectivity features, with random forest models predicting layer assignments and automated design-rule checks validating predictions against layout-derived ground truth.</div>
+              </div>
               <div className="project-item">
                 <div className="project-name">MUJI USA — Technology Intern, 2025</div>
                 <div className="project-tech">Python · REST APIs · PostgreSQL · WMS Integration</div>
@@ -152,9 +139,9 @@ export default function Page() {
                 <div className="project-desc">Multi-threaded router simulation handling concurrent packet forwarding, routing, and TTL expiration. Layered protocol stack with checksums, distance-vector routing, and dynamic table updates — socket-based IPC for inter-node communication with custom serialization and timeout handling.</div>
               </div>
               <div className="project-item">
-                <div className="project-name">Course Producer, CS353 — USC</div>
+                <div className="project-name">Course Producer, CS353 — USC (Spring 2026)</div>
                 <div className="project-tech">TCP/IP · Routing Protocols · Sockets · Threads</div>
-                <div className="project-desc">Mentoring students in Intro to Networking through weekly tutoring hours — structured feedback on algorithms and code quality. Collaborating with course staff on routing protocols (BGP, OSPF, RIP) and socket programming curriculum. Office hours for 80+ students.</div>
+                <div className="project-desc">Mentored students in Intro to Networking through weekly tutoring hours — structured feedback on algorithms and code quality. Worked with course staff on routing protocols (BGP, OSPF, RIP) and socket programming curriculum. Office hours for 80+ students.</div>
               </div>
             </div>
           </div>
@@ -318,8 +305,8 @@ export default function Page() {
         {/* ── FOOTER ── */}
         <footer className="site-footer">
           <div className="footer-inner">
-            <div className="trace">
-              <div className="trace-head">7-layer execution trace</div>
+            <div className="trace px-box">
+              <div className="trace-head">Save file — 7-layer trace</div>
               {STACK_ROWS.map(([id, name, desc]) => (
                 <div key={id} className="trace-row">
                   <span className="id">{id}</span>
@@ -329,14 +316,17 @@ export default function Page() {
               ))}
             </div>
 
-            <div className="footer-eyebrow">End of trace</div>
-            <div className="footer-title">Let&apos;s build something.</div>
-            <div className="footer-sub">From bare silicon to production.</div>
-            <div className="footer-links">
-              <a className="btn primary" href="mailto:echen823@usc.edu">echen823@usc.edu ↗</a>
-              <a className="btn" href="/personal-website/resume.pdf" target="_blank" rel="noopener noreferrer">resume ↗</a>
-              <a className="btn" href="https://linkedin.com/in/ericchen823" target="_blank" rel="noopener noreferrer">linkedin ↗</a>
-              <a className="btn" href="https://github.com/ericchen8231" target="_blank" rel="noopener noreferrer">github ↗</a>
+            <div className="dialog px-box px-dark">
+              <div>
+                <div className="footer-title">Thanks for playing!</div>
+                <div className="footer-sub">Want to talk silicon, EDA or GPU code? Continue?</div>
+              </div>
+              <div className="footer-links">
+                <a className="btn primary" href="mailto:echen823@usc.edu">▶ Yes — email</a>
+                <a className="btn" href="/personal-website/resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
+                <a className="btn" href="https://linkedin.com/in/ericchen823" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                <a className="btn" href="https://github.com/ericchen8231" target="_blank" rel="noopener noreferrer">GitHub</a>
+              </div>
             </div>
           </div>
         </footer>
