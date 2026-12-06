@@ -2183,29 +2183,28 @@ const HERO_BG = (() => {
     ctx.globalAlpha = a;
 
     // Desk surface — a step darker than the hero paper so the card reads.
-    ctx.fillStyle = dark ? '#17130e' : '#eee7d5';
+    ctx.fillStyle = dark ? '#0c0c0c' : '#ededea';
     ctx.fillRect(0, 0, W, H);
 
-    // Graph-paper grid: minor every 28px, major every 140px.
-    const minor = dark ? 'rgba(236,229,214,0.05)' : 'rgba(154,143,110,0.15)';
-    const major = dark ? 'rgba(236,229,214,0.10)' : 'rgba(154,143,110,0.26)';
-    ctx.lineWidth = 1;
-    for (let gx = 0; gx <= W; gx += 28) {
-      ctx.strokeStyle = gx % 140 === 0 ? major : minor;
-      ctx.beginPath(); ctx.moveTo(gx + .5, 0); ctx.lineTo(gx + .5, H); ctx.stroke();
+    // Pixel grid: 2px lines every 16px, heavier every 128px (matches body bg).
+    const minor = dark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.05)';
+    const major = dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.10)';
+    for (let gx = 0; gx <= W; gx += 16) {
+      ctx.fillStyle = gx % 128 === 0 ? major : minor;
+      ctx.fillRect(gx, 0, 2, H);
     }
-    for (let gy = 0; gy <= H; gy += 28) {
-      ctx.strokeStyle = gy % 140 === 0 ? major : minor;
-      ctx.beginPath(); ctx.moveTo(0, gy + .5); ctx.lineTo(W, gy + .5); ctx.stroke();
+    for (let gy = 0; gy <= H; gy += 16) {
+      ctx.fillStyle = gy % 128 === 0 ? major : minor;
+      ctx.fillRect(0, gy, W, 2);
     }
 
     // Ink doodles — kept out of the terminal panel (right 340px on desktop)
     // and mostly clear of the hero card, which occupies the left ~680px.
     const rEdge = W > 900 ? W - 340 : W;
-    const ink = dark ? 'rgba(207,198,178,0.32)' : 'rgba(107,95,67,0.38)';
-    const inkDim = dark ? 'rgba(207,198,178,0.18)' : 'rgba(107,95,67,0.22)';
-    const stain = dark ? 'rgba(201,169,122,0.10)' : 'rgba(176,105,58,0.14)';
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const ink = dark ? 'rgba(242,242,242,0.30)' : 'rgba(17,17,17,0.32)';
+    const inkDim = dark ? 'rgba(242,242,242,0.22)' : 'rgba(17,17,17,0.26)';
+    const stain = dark ? 'rgba(255,74,61,0.22)' : 'rgba(214,39,24,0.22)';
+    ctx.lineCap = 'square'; ctx.lineJoin = 'miter';
     const label = (txt: string, x: number, y: number) => {
       ctx.fillStyle = inkDim;
       ctx.font = '10px ui-monospace, Menlo, Consolas, monospace';
@@ -2213,7 +2212,7 @@ const HERO_BG = (() => {
       ctx.fillText(txt, x, y);
     };
 
-    ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineWidth = 1.2;
+    ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineWidth = 2;
     mosfet(ctx, rEdge - 130, H * .24, 26);
     label('fig. 2 — nmos, Vth ≈ 1.1 V', rEdge - 172, H * .24 + 48);
 
