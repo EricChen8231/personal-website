@@ -1,9 +1,7 @@
 import StackClient from '@/components/StackClient';
 
-const MONO = "var(--font-mono, 'Courier New', monospace)";
-
 const STACK_ROWS = [
-  ['L7', 'Application', 'end-to-end APIs · ML pipelines · CUDA inference'],
+  ['L7', 'Application', 'EDA tooling · APIs · ML pipelines · CUDA'],
   ['L6', 'Network',     'TCP/IP · routing protocols · raw packet I/O'],
   ['L5', 'Compiler',    'C · C++ · Rust · Python · TypeScript · RISC-V ASM'],
   ['L4', 'Arch',        'OoO pipelines · branch prediction · gem5 research'],
@@ -22,74 +20,67 @@ export default function Page() {
       <StackClient />
       <div id="content">
 
-        {/* ── HERO (editorial lab-notebook page) ── */}
+        {/* ── HERO (Pixel Quest title screen) ── */}
         <section id="hero">
-          <div className="hero-page">
-            <div className="hero-page-head">
-              <span>Field notes — portfolio</span>
-              <span>L1 → L7</span>
-            </div>
-
-            <div className="hero-page-body">
-              <div className="hero-eyebrow">Entry · Summer 2026</div>
-
-              <div className="hero-name-row">
-                <h1 className="hero-name">Eric Chen</h1>
-                <div className="hero-margin-note">
-                  <div className="note-hire">← available for full-time</div>
-                  <div className="note-loc">Los Angeles, CA</div>
-                </div>
+          <div className="hero-grid">
+            <div className="hero-page px-box">
+              <div className="hero-eyebrow">★ New game — 2027 season</div>
+              <h1 className="hero-name">Eric Chen</h1>
+              <div className="hero-tagline">From 45nm CMOS cells to production APIs.</div>
+              <div className="hero-meta">USC Viterbi · B.S. CECS · M.S. ECE · Los Angeles</div>
+              <div className="hero-status">
+                <span className="blink-dot" aria-hidden="true">■</span>
+                Joining Intel full-time in 2027 · incoming CPU Physical Design intern
               </div>
-
-              <div className="hero-tagline">
-                From 45nm CMOS cells to production APIs.
-              </div>
-              <div className="hero-meta">USC Viterbi · B.S. CECS · M.S. EE</div>
-
-              <div className="hero-divider" />
-
               <div className="hero-skills">{HERO_TAGS.join(' · ')}</div>
-
-              {/* Quick links — always-visible escape hatch, no scrolling or terminal required */}
-              <div className="hero-links">
-                <a href="/personal-website/resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
-                <span className="sep">—</span>
-                <a href="mailto:echen823@usc.edu">Email</a>
-                <span className="sep">—</span>
-                <a href="https://linkedin.com/in/ericchen823" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-                <span className="sep">—</span>
-                <a href="https://github.com/ericchen8231" target="_blank" rel="noopener noreferrer">GitHub</a>
-              </div>
-
               <div className="hero-prompt">
                 <span className="prompt-pct">%</span>
                 <span id="hero-cmd" /><span id="hero-cursor-el" />
               </div>
             </div>
 
-            <div className="hero-page-foot">
-              <span className="scroll-hint">continue reading ↓</span>
-              <span>fig. 1 — system overview</span>
-            </div>
+            <nav className="hero-menu px-box" aria-label="Contact">
+              <div className="menu-head">Menu</div>
+              <a href="/personal-website/resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
+              <a href="mailto:echen823@usc.edu">Email</a>
+              <a href="https://linkedin.com/in/ericchen823" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <a href="https://github.com/ericchen8231" target="_blank" rel="noopener noreferrer">GitHub</a>
+              <div className="menu-foot"><span className="scroll-hint">▼ press scroll to start</span></div>
+            </nav>
           </div>
         </section>
 
         {/* ── NOW ── */}
         <section className="section" id="sec-now">
           <div className="section-inner">
-            <div className="layer-tag">Now — <span>Current Work</span></div>
+            <div className="layer-tag">Quest log — <span>Current</span></div>
             <div className="section-title">What I&apos;m building</div>
-            <div className="section-sub">summer 2026</div>
+            <div className="section-sub">fall 2026 → 2027</div>
             <div className="project-list">
               <div className="project-item">
-                <div className="project-name">Development Tools SWE Graduate Intern — Intel</div>
-                <div className="project-tech">Python · Cadence Virtuoso · EDA</div>
-                <div className="project-desc">Developing graph-based algorithms to convert Cadence netlist outputs into structured connectivity features. Engineered global-histogram features and random forest models to predict layer assignments, with automated design-rule checks validating predictions against layout-derived ground truth.</div>
+                <div className="project-name">Design Automation &amp; DevOps Software Engineer — Intel</div>
+                <div className="project-tech">Full-time offer accepted · starts after graduation, 2027</div>
+                <div className="project-desc">Returning to Intel full-time to build design-automation and DevOps tooling for silicon teams.</div>
+              </div>
+              <div className="project-item">
+                <div className="project-name">CPU Physical Design Engineering Intern — Intel</div>
+                <div className="project-tech">Incoming internship · physical design</div>
+                <div className="project-desc">Next stop on the stack: CPU physical design, working with the design-automation team that I join full-time afterwards.</div>
+              </div>
+              <div className="project-item">
+                <div className="project-name">AI Engineer Fellow — Mercor</div>
+                <div className="project-tech">Python · CUDA · LLM evaluation</div>
+                <div className="project-desc">Building evaluation infrastructure for LLM-generated CUDA kernels — correctness and performance checks for model-written GPU code.</div>
               </div>
               <div className="project-item">
                 <div className="project-name">AI Engineer Fellow — Handshake AI</div>
                 <div className="project-tech">Python · PyTorch · Docker · CI/CD</div>
-                <div className="project-desc">Fine-tuning LLMs for code generation via supervised learning on open-source codebases. Curating gold-standard demonstrations for functional correctness and multi-file reasoning, evaluating outputs against benchmarks, and building CI/CD pipelines for autonomous regression testing across model versions.</div>
+                <div className="project-desc">Fine-tuning LLMs for code generation via supervised learning on open-source codebases. Curating gold-standard demonstrations for functional correctness and multi-file reasoning, evaluating outputs against benchmarks, and building CI/CD pipelines for regression testing across model versions.</div>
+              </div>
+              <div className="project-item">
+                <div className="project-name">Course Producer, EE477L — USC</div>
+                <div className="project-tech">CMOS logic · Virtuoso · DRC/LVS · SPICE</div>
+                <div className="project-desc">MOS VLSI Circuit Design, Fall 2026. Weekly mentoring sessions and office hours, debugging student layouts and designs.</div>
               </div>
               <div className="project-item">
                 <div className="project-name">Parallel MCCFR — NLH Poker Solver</div>
@@ -97,18 +88,12 @@ export default function Page() {
                 <div className="project-desc">Poker AI approximating Nash equilibrium via Monte Carlo CFR self-play and Linear CFR+ (the algorithm behind Pluribus). Ported to CUDA C++ for 65k simultaneous games per A100 kernel — high-throughput parallel self-play. Live-play bot with hash-based strategy lookup for sub-microsecond decision latency.</div>
                 <a href="https://github.com/ericchen8231/cuda-mccfr" target="_blank" rel="noopener noreferrer" className="project-link">github ↗</a>
               </div>
-              <div className="project-item">
-                <div className="project-name">This site</div>
-                <div className="project-tech">Next.js · TypeScript · Canvas · Zero dependencies</div>
-                <div className="project-desc">Iterating on a portfolio that visualizes every layer from transistor to API — each section has a live animation that shows what&apos;s actually happening at that abstraction level.</div>
-              </div>
             </div>
-            <div style={{ borderTop: '1px solid var(--border)', paddingTop: 12, marginTop: 14, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: 10, color: 'var(--text4)', fontFamily: MONO }}>open to:</span>
-              <span className="tag active">Systems Eng</span>
-              <span className="tag active">Hardware Design</span>
-              <span className="tag active">ML Infra</span>
-              <span className="tag">Research roles</span>
+            <div className="open-to">
+              <span className="open-to-label">cleared:</span>
+              <span className="tag">Intel · Dev Tools SWE Intern ’26</span>
+              <span className="tag">MUJI USA ’25</span>
+              <span className="tag">CP · CS353</span>
             </div>
           </div>
         </section>
@@ -121,6 +106,11 @@ export default function Page() {
             <div className="section-sub">where humans meet systems</div>
             <div className="section-desc">Production APIs, end-to-end apps, and ML pipelines — the surface where commands enter the machine.</div>
             <div className="project-list">
+              <div className="project-item">
+                <div className="project-name">Development Tools SWE Graduate Intern — Intel, 2026</div>
+                <div className="project-tech">Python · EDA · Quantus · StarRC · Calibre</div>
+                <div className="project-desc">Interconnect Modeling &amp; Collateral team (PEX and EMIR), Santa Clara. Developed graph-based algorithms to convert netlist outputs into structured connectivity features, with random forest models predicting layer assignments and automated design-rule checks validating predictions against layout-derived ground truth.</div>
+              </div>
               <div className="project-item">
                 <div className="project-name">MUJI USA — Technology Intern, 2025</div>
                 <div className="project-tech">Python · REST APIs · PostgreSQL · WMS Integration</div>
@@ -154,9 +144,9 @@ export default function Page() {
                 <div className="project-desc">Multi-threaded router simulation handling concurrent packet forwarding, routing, and TTL expiration. Layered protocol stack with checksums, distance-vector routing, and dynamic table updates — socket-based IPC for inter-node communication with custom serialization and timeout handling.</div>
               </div>
               <div className="project-item">
-                <div className="project-name">Course Producer, CS353 — USC</div>
+                <div className="project-name">Course Producer, CS353 — USC (Spring 2026)</div>
                 <div className="project-tech">TCP/IP · Routing Protocols · Sockets · Threads</div>
-                <div className="project-desc">Mentoring students in Intro to Networking through weekly tutoring hours — structured feedback on algorithms and code quality. Collaborating with course staff on routing protocols (BGP, OSPF, RIP) and socket programming curriculum. Office hours for 80+ students.</div>
+                <div className="project-desc">Mentored students in Intro to Networking through weekly tutoring hours — structured feedback on algorithms and code quality. Worked with course staff on routing protocols (BGP, OSPF, RIP) and socket programming curriculum. Office hours for 80+ students.</div>
               </div>
             </div>
           </div>
@@ -245,24 +235,22 @@ export default function Page() {
             <div className="section-title">Analog &amp; Mixed-Signal</div>
             <div className="section-sub">where parallelism beats the ripple</div>
             <div className="section-desc">Carry-lookahead adder. All four carries precomputed in parallel from per-bit propagate (P) and generate (G) signals — addition resolves in ~4 gate delays regardless of bit width, instead of waiting for the carry to ripple through one bit at a time.</div>
-            <div style={{ border: '1px solid var(--border)', borderRadius: 8, padding: '12px 14px', marginBottom: 14, background: 'var(--bg2)' }}>
-              <div style={{ fontSize: 10, color: 'var(--text4)', fontFamily: MONO, letterSpacing: 1, marginBottom: 9 }}>TRY THE ADDER →</div>
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                  <span style={{ fontSize: 9, color: 'var(--text4)', fontFamily: MONO }}>A (0–15)</span>
-                  <input id="l2-a" type="number" min={0} max={15} defaultValue={6}
-                    style={{ width: 60, padding: '5px 8px', border: '1px solid var(--border2)', borderRadius: 4, fontSize: 12, fontFamily: MONO, background: 'var(--card)', color: 'var(--text)' }} />
-                </div>
-                <div style={{ fontSize: 18, color: 'var(--text3)', paddingTop: 14 }}>+</div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                  <span style={{ fontSize: 9, color: 'var(--text4)', fontFamily: MONO }}>B (0–15)</span>
-                  <input id="l2-b" type="number" min={0} max={15} defaultValue={5}
-                    style={{ width: 60, padding: '5px 8px', border: '1px solid var(--border2)', borderRadius: 4, fontSize: 12, fontFamily: MONO, background: 'var(--card)', color: 'var(--text)' }} />
-                </div>
-                <div style={{ paddingTop: 14, fontSize: 12, color: 'var(--text3)', fontFamily: MONO }}>=</div>
-                <div id="l2-result" style={{ paddingTop: 14, fontSize: 13, fontFamily: MONO, color: 'var(--text)', fontWeight: 600 }} />
+            <div className="adder">
+              <div className="adder-label">TRY THE ADDER →</div>
+              <div className="adder-row">
+                <label className="adder-field">
+                  <span>A (0–15)</span>
+                  <input id="l2-a" type="number" min={0} max={15} defaultValue={6} />
+                </label>
+                <div className="adder-op">+</div>
+                <label className="adder-field">
+                  <span>B (0–15)</span>
+                  <input id="l2-b" type="number" min={0} max={15} defaultValue={5} />
+                </label>
+                <div className="adder-op">=</div>
+                <div id="l2-result" />
               </div>
-              <div id="l2-binary" style={{ marginTop: 8, fontSize: 10, fontFamily: MONO, color: 'var(--text3)', lineHeight: 1.8 }} />
+              <div id="l2-binary" />
             </div>
             <div className="project-list">
               <div className="project-item">
@@ -299,70 +287,51 @@ export default function Page() {
         {/* ── INTERESTS ── */}
         <section className="section" id="sec-interests">
           <div className="section-inner">
-            <div className="layer-tag" style={{ color: 'var(--text3)' }}>Personal — <span>Interests</span></div>
+            <div className="layer-tag">Personal — <span>Interests</span></div>
             <div className="section-title">Outside the lab</div>
             <div className="section-sub">the non-technical side</div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 9 }}>
+            <div className="project-list interest-list">
               <div className="project-item">
                 <div className="project-name">Poker — NLH &amp; PLO4</div>
-                <div className="project-desc" style={{ fontSize: 12, marginTop: 4 }}>Working through GTO solver outputs (GTOWizard) and range construction. The PLO4 constraint rewards combinatorial thinking. Jane Street puzzle energy.</div>
+                <div className="project-desc">Working through GTO solver outputs (GTOWizard) and range construction. The PLO4 constraint rewards combinatorial thinking. Jane Street puzzle energy.</div>
               </div>
               <div className="project-item">
                 <div className="project-name">Puzzles &amp; Problem Sets</div>
-                <div className="project-desc" style={{ fontSize: 12, marginTop: 4 }}>Jane Street monthly puzzles, competitive programming, and the occasional AoC. Enjoy problems where the elegant solution is orders of magnitude faster than brute force.</div>
+                <div className="project-desc">Jane Street monthly puzzles, competitive programming, and the occasional AoC. Enjoy problems where the elegant solution is orders of magnitude faster than brute force.</div>
               </div>
               <div className="project-item">
                 <div className="project-name">The Showdown — Live Tournament</div>
-                <div className="project-desc" style={{ fontSize: 12, marginTop: 4 }}>Recently attended The Showdown poker tournament. Live poker adds a layer the solvers can&apos;t fully capture — physical tells, table dynamics, real-time range adjustments under pressure.</div>
+                <div className="project-desc">Recently attended The Showdown poker tournament. Live poker adds a layer the solvers can&apos;t fully capture — physical tells, table dynamics, real-time range adjustments under pressure.</div>
               </div>
             </div>
           </div>
         </section>
 
         {/* ── FOOTER ── */}
-        <footer style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '60px 40px', position: 'relative', zIndex: 5 }}>
-          <div style={{ textAlign: 'center', maxWidth: 560, width: '100%' }}>
-
-            {/* Layer summary */}
-            <div style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 8, padding: '14px 18px', marginBottom: 40, textAlign: 'left' }}>
-              <div style={{ fontSize: 9, color: 'var(--text4)', fontFamily: MONO, letterSpacing: 2, textTransform: 'uppercase', marginBottom: 10 }}>
-                7-layer execution trace
-              </div>
+        <footer className="site-footer">
+          <div className="footer-inner">
+            <div className="trace px-box">
+              <div className="trace-head">Save file — 7-layer trace</div>
               {STACK_ROWS.map(([id, name, desc]) => (
-                <div key={id} style={{ display: 'flex', gap: 10, padding: '4px 0', borderBottom: '1px solid var(--border2)', fontFamily: MONO }}>
-                  <span style={{ fontSize: 9, color: 'var(--text4)', width: 18, flexShrink: 0 }}>{id}</span>
-                  <span style={{ fontSize: 10, color: 'var(--text2)', width: 74, flexShrink: 0 }}>{name}</span>
-                  <span style={{ fontSize: 10, color: 'var(--text3)' }}>{desc}</span>
+                <div key={id} className="trace-row">
+                  <span className="id">{id}</span>
+                  <span className="nm">{name}</span>
+                  <span className="ds">{desc}</span>
                 </div>
               ))}
             </div>
 
-            <div style={{ fontFamily: MONO, fontSize: 10, color: 'var(--text4)', letterSpacing: 3, textTransform: 'uppercase', marginBottom: 18 }}>
-              End of trace
-            </div>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: 30, fontWeight: 800, color: 'var(--text)', letterSpacing: -1, marginBottom: 10 }}>
-              Let&apos;s build something.
-            </div>
-            <div style={{ fontSize: 13, color: 'var(--text3)', marginBottom: 30, lineHeight: 1.7 }}>
-              From bare silicon to production.
-            </div>
-            <div style={{ display: 'flex', gap: 9, justifyContent: 'center', flexWrap: 'wrap' }}>
-              <a href="mailto:echen823@usc.edu"
-                style={{ color: 'var(--text)', textDecoration: 'none', fontSize: 12, border: '1px solid var(--border2)', padding: '9px 20px', borderRadius: 6, fontFamily: MONO }}>
-                echen823@usc.edu ↗
-              </a>
-              <a href="https://linkedin.com/in/ericchen823" target="_blank" rel="noopener noreferrer"
-                style={{ color: 'var(--text2)', textDecoration: 'none', fontSize: 12, border: '1px solid var(--border)', padding: '9px 20px', borderRadius: 6, fontFamily: MONO }}>
-                linkedin ↗
-              </a>
-              <a href="https://github.com/ericchen8231" target="_blank" rel="noopener noreferrer"
-                style={{ color: 'var(--text2)', textDecoration: 'none', fontSize: 12, border: '1px solid var(--border)', padding: '9px 20px', borderRadius: 6, fontFamily: MONO }}>
-                github ↗
-              </a>
-              <a href="/personal-website/resume.pdf" target="_blank" rel="noopener noreferrer"
-                style={{ color: 'var(--text2)', textDecoration: 'none', fontSize: 12, border: '1px solid var(--border)', padding: '9px 20px', borderRadius: 6, fontFamily: MONO }}>
-                resume ↗
-              </a>
+            <div className="dialog px-box px-dark">
+              <div>
+                <div className="footer-title">Thanks for playing!</div>
+                <div className="footer-sub">Want to talk silicon, EDA or GPU code? Continue?</div>
+              </div>
+              <div className="footer-links">
+                <a className="btn primary" href="mailto:echen823@usc.edu">▶ Yes — email</a>
+                <a className="btn" href="/personal-website/resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
+                <a className="btn" href="https://linkedin.com/in/ericchen823" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                <a className="btn" href="https://github.com/ericchen8231" target="_blank" rel="noopener noreferrer">GitHub</a>
+              </div>
             </div>
           </div>
         </footer>

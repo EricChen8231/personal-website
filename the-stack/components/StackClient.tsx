@@ -462,8 +462,8 @@ export default function StackClient() {
         print('  <span class="t-cmd">clear</span>          wipe terminal', 't-dim');
       },
       whoami: () => {
-        print('eric chen — usc viterbi · b.s. cecs · m.s. ee · los angeles');
-        print('open to: <span class="t-hi">systems eng</span>, <span class="t-hi">hardware design</span>, <span class="t-hi">ml infra</span>', 't-dim');
+        print('eric chen — usc viterbi · b.s. cecs · m.s. ece · los angeles');
+        print('next: <span class="t-hi">intel cpu physical design intern</span> → <span class="t-hi">intel design automation &amp; devops swe</span> (2027)', 't-dim');
       },
       ls: () => {
         print('<span class="t-cmd">about.txt</span>   <span class="t-cmd">skills.txt</span>   <span class="t-cmd">contact.txt</span>   <span class="t-cmd">resume.pdf</span>');
@@ -476,7 +476,7 @@ export default function StackClient() {
           print('engineer working from 45nm cmos cells up to production apis.', 't-info');
           print('happiest where physics meets', 't-info');
           print('abstraction: branch predictors, mosfet biasing, gpu kernels, distributed', 't-info');
-          print('training. lately: training models on large codebases + cuda mccfr.', 't-info');
+          print('training. lately: eval infra for llm-written cuda kernels + cuda mccfr.', 't-info');
         } else if (f === 'skills') {
           print('languages: c · c++ · rust · python · typescript · systemverilog · risc-v asm', 't-info');
           print('hardware : verilog · cadence virtuoso · spice · fpga (artix-7) · gem5', 't-info');

@@ -1,18 +1,19 @@
 import type { Metadata } from 'next';
-import { Space_Grotesk, Bricolage_Grotesque, JetBrains_Mono, Fraunces } from 'next/font/google';
+import { Press_Start_2P, DotGothic16, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 
-const spaceGrotesk = Space_Grotesk({
+// Pixel Quest (Ink): chunky pixel display face, dot-matrix body, mono for code/tech.
+const pixel = Press_Start_2P({
   subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-sans',
+  weight: '400',
+  variable: '--font-pixel',
   display: 'swap',
 });
 
-const bricolageGrotesque = Bricolage_Grotesque({
+const dot = DotGothic16({
   subsets: ['latin'],
-  weight: 'variable',
-  variable: '--font-display',
+  weight: '400',
+  variable: '--font-sans',
   display: 'swap',
 });
 
@@ -20,14 +21,6 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
   variable: '--font-mono',
-  display: 'swap',
-});
-
-const fraunces = Fraunces({
-  subsets: ['latin'],
-  weight: 'variable',
-  style: ['normal', 'italic'],
-  variable: '--font-serif',
   display: 'swap',
 });
 
@@ -56,7 +49,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${bricolageGrotesque.variable} ${jetbrainsMono.variable} ${fraunces.variable}`}>
+    <html lang="en" className={`${pixel.variable} ${dot.variable} ${jetbrainsMono.variable}`}>
       <body>{children}</body>
     </html>
   );
