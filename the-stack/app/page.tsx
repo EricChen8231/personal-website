@@ -73,6 +73,11 @@ export default function Page() {
                 <div className="project-desc">Building evaluation infrastructure for LLM-generated CUDA kernels — correctness and performance checks for model-written GPU code.</div>
               </div>
               <div className="project-item">
+                <div className="project-name">AI Engineer Fellow — Handshake AI</div>
+                <div className="project-tech">Python · PyTorch · Docker · CI/CD</div>
+                <div className="project-desc">Fine-tuning LLMs for code generation via supervised learning on open-source codebases. Curating gold-standard demonstrations for functional correctness and multi-file reasoning, evaluating outputs against benchmarks, and building CI/CD pipelines for regression testing across model versions.</div>
+              </div>
+              <div className="project-item">
                 <div className="project-name">Course Producer, EE477L — USC</div>
                 <div className="project-tech">CMOS logic · Virtuoso · DRC/LVS · SPICE</div>
                 <div className="project-desc">MOS VLSI Circuit Design, Fall 2026. Weekly mentoring sessions and office hours, debugging student layouts and designs.</div>
