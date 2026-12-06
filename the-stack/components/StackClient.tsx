@@ -476,7 +476,7 @@ export default function StackClient() {
           print('engineer working from 45nm cmos cells up to production apis.', 't-info');
           print('happiest where physics meets', 't-info');
           print('abstraction: branch predictors, mosfet biasing, gpu kernels, distributed', 't-info');
-          print('training. lately: eval infra for llm-written cuda kernels + cuda mccfr.', 't-info');
+          print('training. lately: cpu physical design at intel + cuda mccfr.', 't-info');
         } else if (f === 'skills') {
           print('languages: c · c++ · rust · python · typescript · systemverilog · risc-v asm', 't-info');
           print('hardware : verilog · cadence virtuoso · spice · fpga (artix-7) · gem5', 't-info');
