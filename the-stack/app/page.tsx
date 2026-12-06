@@ -64,18 +64,8 @@ export default function Page() {
               </div>
               <div className="project-item">
                 <div className="project-name">CPU Physical Design Engineering Intern — Intel</div>
-                <div className="project-tech">Incoming internship · physical design</div>
+                <div className="project-tech">Incoming internship · Jan–May 2027</div>
                 <div className="project-desc">Next stop on the stack: CPU physical design, working with the design-automation team that I join full-time afterwards.</div>
-              </div>
-              <div className="project-item">
-                <div className="project-name">AI Engineer Fellow — Mercor</div>
-                <div className="project-tech">Python · CUDA · LLM evaluation</div>
-                <div className="project-desc">Building evaluation infrastructure for LLM-generated CUDA kernels — correctness and performance checks for model-written GPU code.</div>
-              </div>
-              <div className="project-item">
-                <div className="project-name">AI Engineer Fellow — Handshake AI</div>
-                <div className="project-tech">Python · PyTorch · Docker · CI/CD</div>
-                <div className="project-desc">Fine-tuning LLMs for code generation via supervised learning on open-source codebases. Curating gold-standard demonstrations for functional correctness and multi-file reasoning, evaluating outputs against benchmarks, and building CI/CD pipelines for regression testing across model versions.</div>
               </div>
               <div className="project-item">
                 <div className="project-name">Course Producer, EE477L — USC</div>
@@ -92,6 +82,8 @@ export default function Page() {
             <div className="open-to">
               <span className="open-to-label">cleared:</span>
               <span className="tag">Intel · Dev Tools SWE Intern ’26</span>
+              <span className="tag">Mercor ’26</span>
+              <span className="tag">Handshake AI ’25–’26</span>
               <span className="tag">MUJI USA ’25</span>
               <span className="tag">CP · CS353</span>
             </div>
@@ -110,6 +102,16 @@ export default function Page() {
                 <div className="project-name">Development Tools SWE Graduate Intern — Intel, 2026</div>
                 <div className="project-tech">Python · EDA · Quantus · StarRC · Calibre</div>
                 <div className="project-desc">Interconnect Modeling &amp; Collateral team (PEX and EMIR), Santa Clara. Developed graph-based algorithms to convert netlist outputs into structured connectivity features, with random forest models predicting layer assignments and automated design-rule checks validating predictions against layout-derived ground truth.</div>
+              </div>
+              <div className="project-item">
+                <div className="project-name">AI Engineer Fellow — Mercor, Apr–Jun 2026</div>
+                <div className="project-tech">Python · CUDA · LLM evaluation</div>
+                <div className="project-desc">Built evaluation infrastructure for LLM-generated CUDA kernels — correctness and performance checks for model-written GPU code.</div>
+              </div>
+              <div className="project-item">
+                <div className="project-name">AI Engineer Fellow — Handshake AI, Dec 2025–Jun 2026</div>
+                <div className="project-tech">Python · PyTorch · Docker · CI/CD</div>
+                <div className="project-desc">Fine-tuned LLMs for code generation via supervised learning on open-source codebases. Curated gold-standard demonstrations for functional correctness and multi-file reasoning, evaluated outputs against benchmarks, and built CI/CD pipelines for regression testing across model versions.</div>
               </div>
               <div className="project-item">
                 <div className="project-name">MUJI USA — Technology Intern, 2025</div>
