@@ -308,7 +308,7 @@ export default function Page() {
               </div>
               <div className="project-item">
                 <div className="project-name">The Showdown — Live Tournament</div>
-                <div className="project-desc">Recently attended The Showdown poker tournament. Live poker adds a layer the solvers can&apos;t fully capture — physical tells, table dynamics, real-time range adjustments under pressure.</div>
+                <div className="project-desc">Recently played in The Showdown, a live poker tournament hosted by SIG.</div>
               </div>
               <div className="project-item">
                 <div className="project-name">Puzzles &amp; Problem Sets</div>
