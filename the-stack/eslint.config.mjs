@@ -10,6 +10,6 @@ const compat = new FlatCompat({
 });
 
 export default [
-  { ignores: ["lib/animations.ts"] },
+  { ignores: ["lib/animations.ts", "lib/sims.js"] },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
 ];

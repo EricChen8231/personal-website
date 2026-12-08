@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { DRAWFNS, drawGrid, setL4Hov, setL2Inputs, setHeroScroll, getHeroHotspots, setHeroHover } from '@/lib/animations';
+import { DRAWFNS, setL4Hov, setL2Inputs, setHeroScroll, getHeroHotspots, setHeroHover } from '@/lib/animations';
 
 import { LAYERS, TLOGS } from '@/data/content';
 
@@ -74,8 +74,6 @@ export default function StackClient() {
     rBg();
     window.addEventListener('resize', rBg);
 
-    const L_OFF = 36;   // signal-bar width
-    const R_OFF = 310;  // right-panel width
     let rafId: number;
     function renderBg() {
       // Cheap early-out: tab hidden or user prefers reduced motion.
@@ -103,8 +101,6 @@ export default function StackClient() {
       // Bezel margins in HERO_BG: bzlMx ≈ 6% W. Screen rect center ≈ canvas center.
       const cx = W / 2, cy = H / 2;
 
-      // Layer animations use the drawable area (between the two side panels).
-      const aW = W - L_OFF - R_OFF;
       Object.keys(bgA).forEach(k => {
         const ki = parseInt(k);
         if (bgA[ki] > .005) {
@@ -117,14 +113,9 @@ export default function StackClient() {
             bgX.translate(-cx, -cy);
             DRAWFNS[0]?.(bgX, W, H, bgA[0]);
             bgX.restore();
-          } else {
-            // Layer animations draw at their natural size (no extra zoom).
-            drawGrid(bgX, W, H);
-            bgX.save();
-            bgX.translate(L_OFF, 0);
-            DRAWFNS[ki]?.(bgX, aW, H, bgA[ki]);
-            bgX.restore();
           }
+          // Layers 1–7 now render as interactive <SimPanel>s inside each section,
+          // so the fixed background only carries the hero scene.
         }
       });
 
