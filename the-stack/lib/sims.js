@@ -20,18 +20,19 @@ function dline(c,x0,y0,x1,y1,col,g){var n=Math.max(Math.abs(x1-x0),Math.abs(y1-y
 function line(c,x0,y0,x1,y1,col){dline(c,x0,y0,x1,y1,col,1);}
 function dither(c,x,y,w,h,col){c.fillStyle=col;for(var j=0;j<h;j+=2)for(var i=((j/2)%2)*2;i<w;i+=4)c.fillRect(Math.round(x+i),Math.round(y+j),2,2);}
 function txt(c,s,x,y,col,sz){c.fillStyle=col;c.font=(sz||8)+'px '+FONT;c.textBaseline='top';c.fillText(s,Math.round(x),Math.round(y));}
-function bg(c){px(c,0,0,W,H,PAPER);c.fillStyle=GRID;for(var x=0;x<W;x+=16)c.fillRect(x,0,1,H);for(var y=0;y<H;y+=16)c.fillRect(0,y,W,1);}
+function bg(c){var h=(c.canvas&&c.canvas.height)||H;px(c,0,0,W,h,PAPER);c.fillStyle=GRID;for(var x=0;x<W;x+=16)c.fillRect(x,0,1,h);for(var y=0;y<h;y+=16)c.fillRect(0,y,W,1);}
 function bar(c,x,y,w,h,f,col){box(c,x,y,w,h,INK,PAPER);px(c,x+3,y+3,Math.max(0,Math.min(1,f))*(w-6),h-6,col);}
 
 export const SIMS = {};
 SIMS[7] = (function () {
 // 8x8 image -> 2x2 average pool (4 quadrant means) -> 4 -> 6 -> 6 -> 3 softmax
-var LX=[62,118,176,232], LN=[4,6,6,3], CLS=['CAT','DOG','BIRD'];
+var LX=[84,136,188,236], LN=[4,6,6,3], CLS=['CAT','DOG','BIRD'];
 var IMGS={
  CAT:["X......X","XX....XX","XXXXXXXX","X.XXXX.X","XXXXXXXX","XX.XX.XX",".XXXXXX.","..XXXX.."],
  DOG:["..XXXX..",".XXXXXX.","XX.XX.XX","XXXXXXXX","XX.XX.XX","XX.XX.XX","X..XX..X","...XX..."],
  BIRD:["........",".....XX.","....XXXX","XXXXXXX.",".XXXXX..","..XXX...","...X....","........"]};
-var IX=6,IY=50,PS=4;
+var IX=4,IY=46,PS=7;var Q=4*PS;
+function H_7(c,x1,x2,y,col){px(c,Math.min(x1,x2),y,Math.abs(x2-x1)+1,1,col);}
 function toGrid(rows){return rows.map(function(r){return r.split('').map(function(ch){return ch==='X'?1:0;});});}
 function pool(g){var q=[0,0,0,0];for(var y=0;y<8;y++)for(var x=0;x<8;x++)q[(y<4?0:2)+(x<4?0:1)]+=g[y][x];return q.map(function(v){return v/16;});}
 function inVec(g){return pool(g).map(function(v){return (v-0.5)*2;});}
@@ -62,11 +63,11 @@ function draw(c,t,S){bg(c);if(!S.a)fwd(S);var ph=t%20,k=Math.min(3,Math.floor(ph
  // image + quadrant overlay
  box(c,IX-2,IY-2,8*PS+4,8*PS+4,INK,PAPER);
  for(var y=0;y<8;y++)for(var x=0;x<8;x++)if(S.img[y][x])px(c,IX+x*PS,IY+y*PS,PS,PS,INK);
- px(c,IX+16,IY,1,32,MID);px(c,IX,IY+16,32,1,MID);
- var qx=IX+(q%2)*16,qy=IY+(q>1?16:0);box(c,qx-1,qy-1,18,18,RED);
- txt(c,'INPUT',4,36,MID);txt(c,S.edited?'EDITED':CLS[S.inp],4,88,S.edited?RED:INK);
- for(var i=0;i<4;i++){var cx=IX+(i%2)*16+8,cy=IY+(i>1?16:0)+8;dline(c,cx,cy,LX[0]-7,nodeY(0,i),i===q?RED:L2C,i===q?1:3);}
- txt(c,'Q'+(q+1)+' '+(x0[q]*100|0)+'%',4,102,RED);txt(c,'CLICK',4,128,MID);txt(c,'TO',4,138,MID);txt(c,'DRAW',4,148,MID);
+ px(c,IX+Q,IY,1,2*Q,MID);px(c,IX,IY+Q,2*Q,1,MID);
+ var qx=IX+(q%2)*Q,qy=IY+(q>1?Q:0);box(c,qx-1,qy-1,Q+2,Q+2,RED);
+ txt(c,'INPUT',4,36,MID);txt(c,S.edited?'EDITED':CLS[S.inp],4,108,S.edited?RED:INK);
+ for(var i=0;i<4;i++){var cy=IY+(i>1?Q:0)+Q/2,ex=IX+8*PS+2;dline(c,ex,cy,LX[0]-7,nodeY(0,i),i===q?RED:L2C,i===q?1:3);if(i===q)H_7(c,IX+(i%2)*Q+Q,ex,cy,RED);}
+ txt(c,'Q'+(q+1)+' '+(x0[q]*100|0)+'%',4,120,RED);txt(c,'CLICK TO',4,138,MID);txt(c,'DRAW',4,148,MID);
  // edges + pulses
  for(var l=0;l<3;l++)for(var i=0;i<LN[l];i++)for(var j=0;j<LN[l+1];j++){if(S.dead[l+':'+i]||S.dead[(l+1)+':'+j])continue;var w=S.W[l][i][j],ax=LX[l]+7,ay=nodeY(l,i),bx=LX[l+1]-7,by=nodeY(l+1,j);
   if(Math.abs(w)>0.4)dline(c,ax,ay,bx,by,w>0?L1C:PINK,w>0?1:2);
@@ -75,7 +76,7 @@ function draw(c,t,S){bg(c);if(!S.a)fwd(S);var ph=t%20,k=Math.min(3,Math.floor(ph
   if(d){line(c,x-4,y-4,x+3,y+3,RED);line(c,x-4,y+3,x+3,y-4,RED);}else if(v>0.66)px(c,x-4,y-4,8,8,l<=k?RED:INK);else if(v>0.2)dither(c,x-4,y-4,8,8,l<=k?RED:INK);}}
  var best=S.p.indexOf(Math.max.apply(null,S.p));
  for(var j=0;j<3;j++){var y=nodeY(3,j);txt(c,CLS[j],246,y-12,j===best?RED:INK);bar(c,246,y-2,70,10,S.p[j],j===best?RED:INK);}
- txt(c,'POOL',50,22,MID);txt(c,'HIDDEN',122,22,MID);txt(c,'SOFTMAX',246,22,MID);
+ txt(c,'POOL',70,22,MID);txt(c,'HIDDEN',138,22,MID);txt(c,'SOFTMAX',246,22,MID);
  box(c,52,164,94,32,INK,PAPER);for(var i=0;i<S.hist.length;i++){var h=Math.max(2,Math.min(24,S.hist[i]*12));px(c,56+i*2,192-h,2,h,i===S.hist.length-1?RED:INK);}
  txt(c,'SEES '+CLS[best]+' '+(S.p[best]*100|0)+'%',154,166,RED);txt(c,'EPOCH '+S.epoch+' ACC '+S.acc+'/3',154,177,INK);txt(c,'LOSS '+S.loss.toFixed(3),154,188,S.lr>=9?RED:INK);}
 function onCanvas(S,x,y){if(x>=IX&&x<IX+8*PS&&y>=IY&&y<IY+8*PS){var gx=Math.floor((x-IX)/PS),gy=Math.floor((y-IY)/PS);S.img[gy][gx]^=1;S.edited=true;fwd(S);return true;}
@@ -90,7 +91,7 @@ function extras(S,self){var nd=Object.keys(S.dead).filter(function(k){return S.d
 function controls(S,self){var e=extras(S,self);return [[{k:'label',t:'SAMPLE'}].concat(e.classes.map(function(c,i){return {k:'btn',t:c.label,on:c.pick,act:i===S.inp&&!S.edited};})).concat([{k:'btn',t:'+ NOISE',on:e.noise}]),
  [{k:'range',t:'LEARN RATE',min:1,max:10,step:1,v:e.lr,on:e.setLr,out:e.lrLabel},{k:'btn',t:'DROPOUT 25%',on:e.dropout},{k:'btn',t:'RESET',on:e.reset}]];}
 var hint='It trains on all three images. Click pixels in the image to draw your own and see what it thinks; click a neuron to knock it out.';
-return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, controls: controls, hint: hint };
+return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, onHover: typeof onHover === 'function' ? onHover : null, controls: controls, hint: hint, H: typeof CH === 'function' ? CH : function () { return 200; } };
 })();
 SIMS[6] = (function () {
 // Routers are shown to people as R1..R7 (index + 1).
@@ -99,37 +100,54 @@ var ED=[[0,1],[0,2],[1,2],[1,3],[2,3],[3,4],[3,5],[4,5],[2,6],[6,5],[1,4]];
 function nm(i){return 'R'+(i+1);}
 function adj(S){var a=RT.map(function(){return [];});ED.forEach(function(e){if(!S.down[e[0]]&&!S.down[e[1]]){a[e[0]].push(e[1]);a[e[1]].push(e[0]);}});return a;}
 function bfs(S,s,d){if(S.down[s]||S.down[d])return null;var a=adj(S),prev={},q=[s],seen={};seen[s]=1;while(q.length){var u=q.shift();if(u===d)break;a[u].forEach(function(v){if(!seen[v]){seen[v]=1;prev[v]=u;q.push(v);}});}if(!seen[d])return null;var p=[d];while(p[0]!==s)p.unshift(prev[p[0]]);return p;}
-function initSim(){return {down:{},pk:[],del:0,drop:0,hops:0,fx:[],sel:0,src:0,dst:6,msg:'',msgT:0,bg:true};}
+function initSim(){return {down:{},pk:[],del:0,acked:0,drop:0,hops:0,fx:[],sel:0,src:0,dst:6,msg:'',msgT:0,bg:true,tick:0,seq:0,hov:null,pin:null};}
 function upList(S){return RT.map(function(r,i){return i;}).filter(function(i){return !S.down[i];});}
 function say(S,m){S.msg=m;S.msgT=60;}
-function spawn(S){var up=upList(S);if(up.length<2)return;var s=up[Math.random()*up.length|0],d=s;while(d===s)d=up[Math.random()*up.length|0];var p=bfs(S,s,d);if(!p){S.drop++;S.fx.push({x:RT[s][0],y:RT[s][1],t:8});return;}S.pk.push({p:p,f:0,red:Math.random()<.5,re:0,hops:0});}
+function mk(S,p,kind,mine,extra){var k={id:++S.seq,kind:kind,p:p,f:0,hops:0,re:0,mine:!!mine,src:p[0],dst:p[p.length-1],born:S.tick,red:Math.random()<.5};if(extra)for(var x in extra)k[x]=extra[x];S.pk.push(k);return k;}
+function spawn(S){var up=upList(S);if(up.length<2)return;var s=up[Math.random()*up.length|0],d=s;while(d===s)d=up[Math.random()*up.length|0];var p=bfs(S,s,d);if(!p){S.drop++;S.fx.push({x:RT[s][0],y:RT[s][1],t:8});return;}mk(S,p,'DATA',false);}
 function send(S){var s=S.src,d=S.dst;S.pk=S.pk.filter(function(k){return !k.mine;});
  if(s===d){say(S,nm(s)+' IS ALREADY THERE');return;}
  var p=bfs(S,s,d);if(!p){S.drop++;S.fx.push({x:RT[s][0],y:RT[s][1],t:8});say(S,nm(s)+'>'+nm(d)+': NO ROUTE · DROPPED');return;}
- S.pk.push({p:p,f:0,mine:true,re:0,hops:0,src:s,dst:d,via:p.map(nm).join('-')});say(S,'SENT '+nm(s)+'>'+nm(d)+' VIA '+p.map(nm).join('-'));}
-function step(S,t){if(S.bg&&t%5===0)spawn(S);if(S.msgT>0)S.msgT--;
+ var k=mk(S,p,'DATA',true);S.pin=k.id;say(S,'SENT #'+k.id+' '+nm(s)+'>'+nm(d)+' VIA '+p.map(nm).join('-'));}
+function lose(S,k,at,why){k.dead=1;S.drop++;S.fx.push({x:RT[at][0],y:RT[at][1],t:8});if(k.mine)say(S,(k.kind==='ACK'?'ACK LOST AT ':'DROPPED AT ')+nm(at)+(why?' · '+why:''));}
+function arrive(S,k){S.hops+=k.hops;
+ if(k.kind==='DATA'){S.del++;var back=bfs(S,k.dst,k.src);
+  if(back){var ak=mk(S,back,'ACK',k.mine,{ackOf:k.id,sent:k.born});if(S.pin===k.id)S.pin=ak.id;if(k.mine)say(S,'DELIVERED #'+k.id+' IN '+k.hops+' HOPS · ACK ON ITS WAY');}
+  else{S.drop++;if(k.mine)say(S,'DELIVERED #'+k.id+' · ACK HAS NO ROUTE BACK');}}
+ else{S.acked++;if(k.mine)say(S,'ACK FOR #'+k.ackOf+' BACK AT '+nm(k.dst)+' · RTT '+((S.tick-k.sent)/10).toFixed(1)+'S');}}
+function step(S,t){S.tick=t;if(S.bg&&t%5===0)spawn(S);if(S.msgT>0)S.msgT--;
  S.pk.forEach(function(k){var i=Math.floor(k.f);
-  if(S.down[k.p[i]]&&k.f-i<0.01){k.dead=1;S.drop++;S.fx.push({x:RT[k.p[i]][0],y:RT[k.p[i]][1],t:8});if(k.mine)say(S,'DROPPED AT '+nm(k.p[i]));return;}
+  if(S.down[k.p[i]]&&k.f-i<0.01){lose(S,k,k.p[i]);return;}
   var nf=k.f+0.25;if(Math.floor(nf)>i)k.hops++;k.f=nf;i=Math.floor(k.f);
-  if(i<k.p.length-1&&S.down[k.p[i+1]]){var dst=k.p[k.p.length-1],np=bfs(S,k.p[i],dst);
-   if(np){k.p=np;k.f=0;k.re=6;if(k.mine)say(S,'REROUTED AT '+nm(np[0])+' VIA '+np.map(nm).join('-'));}
-   else{k.dead=1;S.drop++;S.fx.push({x:RT[k.p[i]][0],y:RT[k.p[i]][1],t:8});if(k.mine)say(S,'DROPPED AT '+nm(k.p[i])+' · NO ROUTE');}}});
- S.pk=S.pk.filter(function(k){if(k.dead)return false;if(k.f>=k.p.length-1){S.del++;S.hops+=k.p.length-1;if(k.mine)say(S,'DELIVERED '+nm(k.src)+'>'+nm(k.dst)+' IN '+k.hops+' HOPS');return false;}return true;});
+  if(i<k.p.length-1&&S.down[k.p[i+1]]){var np=bfs(S,k.p[i],k.dst);
+   if(np){k.p=np;k.f=0;k.re=6;if(k.mine)say(S,(k.kind==='ACK'?'ACK ':'#'+k.id+' ')+'REROUTED AT '+nm(np[0])+' VIA '+np.map(nm).join('-'));}
+   else lose(S,k,k.p[i],'NO ROUTE');}});
+ var arrived=[];S.pk=S.pk.filter(function(k){if(k.dead)return false;if(k.f>=k.p.length-1){arrived.push(k);return false;}return true;});arrived.forEach(function(k){arrive(S,k);});
  S.fx.forEach(function(f){f.t--;});S.fx=S.fx.filter(function(f){return f.t>0;});}
+function pos(k){var i=Math.min(Math.floor(k.f),k.p.length-2),u=k.f-i,a=RT[k.p[i]],b=RT[k.p[i+1]];return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];}
+function near(S,x,y){var best=null,bd=81;S.pk.forEach(function(k){var q=pos(k),d=(q[0]-x)*(q[0]-x)+(q[1]-y)*(q[1]-y);if(d<bd){bd=d;best=k;}});return best;}
+function tip(c,S,k){var q=pos(k),lines=['#'+k.id+' '+k.kind+(k.mine?' (YOU)':''),nm(k.src)+'>'+nm(k.dst)+(k.kind==='ACK'?' ACKS #'+k.ackOf:''),'HOP '+Math.min(k.hops,k.p.length-1)+'/'+(k.p.length-1)+'  TTL '+(64-k.hops),'AGE '+((S.tick-k.born)/10).toFixed(1)+'S'],w=128,h=lines.length*10+8;
+ var x=q[0]+10,y=q[1]-h-4;if(x+w>318)x=q[0]-w-10;if(y<14)y=q[1]+10;if(y+h>198)y=198-h;
+ box(c,x,y,w,h,RED,PAPER);lines.forEach(function(l,i){txt(c,l,x+4,y+4+i*10,i===0?RED:INK);});}
 function draw(c,t,S){bg(c);
  ED.forEach(function(e){var a=RT[e[0]],b=RT[e[1]],dn=S.down[e[0]]||S.down[e[1]];dline(c,a[0],a[1],b[0],b[1],dn?L2C:L1C,dn?3:1);});
- // your packet's remaining route
  S.pk.forEach(function(k){if(!k.mine)return;var i=Math.floor(k.f);for(var j=i;j<k.p.length-1;j++){var a=RT[k.p[j]],b=RT[k.p[j+1]];dline(c,a[0],a[1],b[0],b[1],RED,2);}});
- S.pk.forEach(function(k){var i=Math.min(Math.floor(k.f),k.p.length-2),u=k.f-i,a=RT[k.p[i]],b=RT[k.p[i+1]];var x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u;
-  if(k.mine){box(c,x-6,y-6,13,13,RED,INK);txt(c,'YOU',x-12,y-18,RED);}else px(c,x-3,y-3,7,7,k.red?RED:INK);
-  if(k.re>0){k.re--;box(c,x-8,y-8,17,17,RED);}});
  RT.forEach(function(r,i){var dn=S.down[i],end=i===S.src||i===S.dst;box(c,r[0]-13,r[1]-10,26,20,i===S.sel||end?RED:INK,PAPER);if(dn){dither(c,r[0]-11,r[1]-8,22,16,MID);txt(c,'X',r[0]-4,r[1]-4,RED);}else txt(c,nm(i),r[0]-7,r[1]-4,end?RED:INK);});
+ var focus=S.hov!=null?S.hov:S.pin;
+ S.pk.forEach(function(k){var q=pos(k),x=q[0],y=q[1],ack=k.kind==='ACK';
+  if(k.mine){if(ack){box(c,x-5,y-5,11,11,RED,PAPER);txt(c,'ACK',x-12,y-17,RED);}else{box(c,x-6,y-6,13,13,RED,INK);txt(c,'YOU',x-12,y-18,RED);}}
+  else if(ack)box(c,x-3,y-3,7,7,k.red?RED:INK,PAPER);else px(c,x-3,y-3,7,7,k.red?RED:INK);
+  if(k.id===focus)box(c,x-9,y-9,19,19,RED);
+  if(k.re>0){k.re--;box(c,x-8,y-8,17,17,RED);}});
  S.fx.forEach(function(f){if(f.t%2)txt(c,'DROP',f.x-16,f.y-24,RED);});
  if(S.msgT>0||S.pk.some(function(k){return k.mine;})){px(c,0,0,320,12,PAPER);txt(c,S.msg,4,2,RED);}
  var s=S.sel;box(c,212,150,104,46,INK,PAPER);txt(c,nm(s)+' NEXT HOP',216,154,RED);var row=0;
  for(var d=0;d<RT.length&&row<3;d++){if(d===s)continue;if(d===(s+1)%7||d===(s+3)%7||d===(s+5)%7){var p=S.down[s]?null:bfs(S,s,d);txt(c,nm(d)+'>'+(p?nm(p[1]):'--'),216,166+row*10,p?INK:RED);row++;}}
- txt(c,'DELIVERED '+S.del,4,166,INK);txt(c,'DROPPED '+S.drop,4,178,S.drop?RED:INK);txt(c,'AVG HOPS '+(S.del?(S.hops/S.del).toFixed(1):'-'),4,190,INK);}
-function onCanvas(S,x,y){for(var i=0;i<RT.length;i++){if(Math.abs(x-RT[i][0])<=14&&Math.abs(y-RT[i][1])<=11){if(S.sel===i)S.down[i]=!S.down[i];S.sel=i;return true;}}return false;}
+ txt(c,'DELIVERED '+S.del,4,166,INK);txt(c,'ACKED '+S.acked,4,178,INK);txt(c,'DROPPED '+S.drop,4,190,S.drop?RED:INK);
+ var fk=S.pk.filter(function(k){return k.id===focus;})[0];if(fk)tip(c,S,fk);}
+function onHover(S,x,y){var k=x==null?null:near(S,x,y),id=k?k.id:null;if(id!==S.hov){S.hov=id;return true;}return false;}
+function onCanvas(S,x,y){var k=near(S,x,y);if(k){S.pin=S.pin===k.id?null:k.id;return true;}
+ for(var i=0;i<RT.length;i++){if(Math.abs(x-RT[i][0])<=14&&Math.abs(y-RT[i][1])<=11){if(S.sel===i)S.down[i]=!S.down[i];S.sel=i;return true;}}return false;}
 function extras(S,self){var opts=RT.map(function(r,i){return {v:i,t:nm(i)};});return {
  routers:RT.map(function(r,i){return {label:nm(i),pick:function(){S.down[i]=!S.down[i];S.sel=i;self.bump();},bg:S.down[i]?'#d62718':'#ffffff',fg:S.down[i]?'#ffffff':'#111111'};}),
  src:S.src,dst:S.dst,opts:opts,setSrc:function(e){S.src=+e.target.value;self.bump();},setDst:function(e){S.dst=+e.target.value;self.bump();},
@@ -141,8 +159,8 @@ function extras(S,self){var opts=RT.map(function(r,i){return {v:i,t:nm(i)};});re
 function controls(S,self){var e=extras(S,self);return [[{k:'select',t:'FROM',v:e.src,opts:e.opts,on:e.setSrc},{k:'select',t:'TO',v:e.dst,opts:e.opts,on:e.setDst},{k:'btn',t:'SEND PACKET',on:e.send,act:true}],
  [{k:'label',t:'TOGGLE'}].concat(e.routers.map(function(r,i){return {k:'btn',t:r.label,on:r.pick,act:!!S.down[i],danger:true};})),
  [{k:'btn',t:e.bgLabel,on:e.toggleBg,act:S.bg},{k:'btn',t:'SEND BURST',on:e.burst},{k:'btn',t:'RESTORE ALL',on:e.heal}]];}
-var hint='Pick two routers and send a packet: its route is drawn in red. Take routers down mid-flight to force a reroute.';
-return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, controls: controls, hint: hint };
+var hint='Send a packet and watch its ACK come back (hollow squares are ACKs). Hover or tap any packet for its details; take routers down mid-flight to force a reroute.';
+return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, onHover: typeof onHover === 'function' ? onHover : null, controls: controls, hint: hint, H: typeof CH === 'function' ? CH : function () { return 200; } };
 })();
 SIMS[5] = (function () {
 var PR={'+':1,'-':1,'*':2,'/':2},OPN={'+':'add','-':'sub','*':'mul','/':'div'};
@@ -181,7 +199,7 @@ function extras(S,self){return {expr:S.expr,setExpr:function(e){S.expr=e.target.
 function controls(S,self){var e=extras(S,self);return [[{k:'text',t:'EXPR',v:e.expr,on:e.setExpr},{k:'btn',t:e.foldLabel,on:e.toggleFold,act:S.fold}],
  [{k:'label',t:'TRY'}].concat(e.presets.map(function(p){return {k:'btn',t:p.label,on:p.pick};}))];}
 var hint='Type any expression with + - * / and parentheses.';
-return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, controls: controls, hint: hint };
+return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, onHover: typeof onHover === 'function' ? onHover : null, controls: controls, hint: hint, H: typeof CH === 'function' ? CH : function () { return 200; } };
 })();
 SIMS[4] = (function () {
 var LAT={ADD:1,MUL:3,LD:4,BR:1,ST:1},PROG=['LD','ADD','MUL','ADD','ST','BR'];
@@ -213,7 +231,7 @@ function extras(S,self){return {ops:['ADD','MUL','LD','BR'].map(function(o){retu
 
 function controls(S,self){var e=extras(S,self);return [[{k:'label',t:'INJECT'}].concat(e.ops.map(function(o){return {k:'btn',t:o.label,on:o.pick};})).concat([{k:'btn',t:e.predLabel,on:e.togglePred,act:S.pred},{k:'btn',t:'RESET',on:e.reset}])];}
 var hint='$ = cache miss, ! = mispredicted branch. Turn the predictor off and watch IPC fall.';
-return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, controls: controls, hint: hint };
+return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, onHover: typeof onHover === 'function' ? onHover : null, controls: controls, hint: hint, H: typeof CH === 'function' ? CH : function () { return 200; } };
 })();
 SIMS[3] = (function () {
 var ST=['IDLE','FETCH','EXEC','WB'];
@@ -244,90 +262,127 @@ function extras(S,self){return {rstLabel:'RST '+(S.rst?'1':'0'),toggleRst:functi
 function controls(S,self){var e=extras(S,self);return [[{k:'btn',t:e.rstLabel,on:e.toggleRst,act:!!S.rst,danger:true},{k:'btn',t:e.validLabel,on:e.toggleValid,act:!!S.valid},{k:'btn',t:'INJECT GLITCH',on:e.glitch}],
  [{k:'range',t:'CLOCK',min:50,max:200,step:5,v:e.mhz,on:e.setMhz,out:e.mhz+' MHz'}]];}
 var hint='Overclock past ~104 MHz and negative slack corrupts Q.';
-return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, controls: controls, hint: hint };
+return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, onHover: typeof onHover === 'function' ? onHover : null, controls: controls, hint: hint, H: typeof CH === 'function' ? CH : function () { return 200; } };
 })();
 SIMS[2] = (function () {
+// Canvas height depends on the view: the lookahead array needs more room to draw every wire.
+function CH(S){return S&&S.view==='cla'?290:200;}
 function initSim(){return {n:4,A:6,B:5,cin:0,t0:0,rs:true,view:'race'};}
 function step(S,t){if(S.rs){S.t0=t;S.rs=false;}if(t-S.t0>(S.n===8?44:28))S.t0=t;}
 function bit(v,i){return (v>>i)&1;}
-// ── pixel gate sprites (12x9) ──
+
+// ── pixel gate sprites (12x9). Input pins sit on sprite rows 2 and 6, the output on row 4. ──
 var SPR={
  AND:["XXXXXX......","X.....XX....","X.......X...","X........X..","X........X..","X........X..","X.......X...","X.....XX....","XXXXXX......"],
  OR: ["XXXXX.......",".X...XXX....","..X.....X...","..X......X..","..X.......XX","..X......X..","..X.....X...",".X...XXX....","XXXXX......."],
  XOR:["X.XXXXX.....",".X.X...XXX..","..X.X.....X.","..X.X......X","..X.X......X","..X.X......X","..X.X.....X.",".X.X...XXX..","X.XXXXX....."]};
-// state: 0 = not yet evaluated, 1 = output 0, 2 = output 1; fresh = evaluated this gate-delay
+// Where wires must end/start so they touch the sprite outline exactly.
+function pinIn(type,gx,gy,k){return [type==='AND'?gx-1:gx+1, gy+(k===0?2:k===1?6:4)];}
+function pinOut(type,gx,gy){return [type==='AND'?gx+10:gx+12, gy+4];}
+// st: 0 = not evaluated yet, 1 = output 0, 2 = output 1
 function gate(c,type,x,y,st,fresh){var s=SPR[type],col=st?INK:L1C;
  for(var r=0;r<9;r++){var row=s[r],xs=[];for(var k=0;k<12;k++)if(row[k]==='X')xs.push(k);
   var f0=type==='XOR'?(xs.length>2?xs[1]:xs[0]):xs[0],f1=xs[xs.length-1];
   if(st===2||fresh){for(var k=f0+1;k<f1;k++)if(row[k]!=='X')px(c,x+k,y+r,1,1,st===2?RED:TINT);}
   xs.forEach(function(k){px(c,x+k,y+r,1,1,col);});}}
 function wcol(ready,v){return !ready?L2C:(v?RED:INK);}
-function wireH(c,x1,x2,y,col){px(c,Math.min(x1,x2),y,Math.abs(x2-x1)+1,1,col);}
-function wireV(c,x,y1,y2,col){px(c,x,Math.min(y1,y2),1,Math.abs(y2-y1)+1,col);}
-function header(c,S,d,title,note){txt(c,title,4,4,INK);txt(c,'DELAY '+d,252,4,RED);if(note)txt(c,note,4,186,MID);}
+function H_(c,x1,x2,y,col){px(c,Math.min(x1,x2),y,Math.abs(x2-x1)+1,1,col);}
+function V_(c,x,y1,y2,col){px(c,x,Math.min(y1,y2),1,Math.abs(y2-y1)+1,col);}
+function dot(c,x,y,col){px(c,x-1,y-1,3,3,col);}
+function header(c,d,title){txt(c,title,4,4,INK);txt(c,'DELAY '+Math.min(d,99),252,4,RED);}
 
-function drawRippleGates(c,t,S){var d=Math.floor((t-S.t0)/2),A=S.A,B=S.B,cr=[S.cin],tc=[0],P=[],G=[],T=[],tT=[];
- for(var i=0;i<4;i++){P[i]=bit(A,i)^bit(B,i);G[i]=bit(A,i)&bit(B,i);T[i]=P[i]&cr[i];tT[i]=Math.max(1,tc[i])+1;cr.push(G[i]|T[i]);tc.push(tT[i]+1);}
- header(c,S,d,'RIPPLE CARRY · GATES',d>=tc[4]?'DONE: '+tc[4]+' GATE DELAYS':'carry walks bit to bit <<');
- for(var i=0;i<4;i++){var x=8+(3-i)*78,tS=Math.max(1,tc[i])+1,a=bit(A,i),b=bit(B,i);
-  txt(c,'A'+i+'='+a,x,16,a?RED:INK);txt(c,'B'+i+'='+b,x+40,16,b?RED:INK);
-  // input wires
-  wireV(c,x+2,25,36,a?RED:INK);wireV(c,x+44,25,36,b?RED:INK);wireH(c,x+2,x+44,30,MID);
-  // P, G
-  gate(c,'XOR',x+4,34,d>=1?(P[i]?2:1):0,d===1);gate(c,'AND',x+40,34,d>=1?(G[i]?2:1):0,d===1);
-  // P -> T and S (rail at x+1)
-  var pc=wcol(d>=1,P[i]);wireH(c,x+1,x+16,38,pc);wireV(c,x+1,38,128,pc);wireH(c,x+1,x+5,72,pc);wireH(c,x+1,x+5,126,pc);
-  // carry-in rail (x+8) from the carry bus at y=62
-  var cc=wcol(d>=tc[i],cr[i]);wireV(c,x+8,62,128,cc);wireH(c,x+8,x+9,74,cc);wireH(c,x+8,x+9,128,cc);
-  // T = P·C
-  gate(c,'AND',x+4,68,d>=tT[i]?(T[i]?2:1):0,d===tT[i]);
-  // G -> OR, T -> OR
-  var gcol=wcol(d>=1,G[i]);wireV(c,x+50,43,98,gcol);wireH(c,x+42,x+50,98,gcol);
-  var tcol=wcol(d>=tT[i],T[i]);wireH(c,x+16,x+38,72,tcol);wireV(c,x+38,72,102,tcol);wireH(c,x+38,x+42,102,tcol);
-  gate(c,'OR',x+40,96,d>=tc[i+1]?(cr[i+1]?2:1):0,d===tc[i+1]);
-  // carry out -> up to bus y=62 -> left to next column's rail
-  var oc=wcol(d>=tc[i+1],cr[i+1]);wireH(c,x+52,x+56,100,oc);wireV(c,x+56,62,100,oc);
-  var nx=i<3?(8+(3-(i+1))*78+8):2;wireH(c,nx,x+56,62,oc);
-  // sum
-  gate(c,'XOR',x+4,122,d>=tS?((P[i]^cr[i])?2:1):0,d===tS);var sc=wcol(d>=tS,P[i]^cr[i]);wireH(c,x+16,x+22,126,sc);
-  txt(c,'S'+i+'='+(d>=tS?(P[i]^cr[i]):'?'),x+24,122,d>=tS?((P[i]^cr[i])?RED:INK):MID);}
- // C0 from the right edge
- var c0=wcol(true,S.cin);wireH(c,8+3*78+8,316,62,c0);txt(c,'CIN',284,52,S.cin?RED:MID);
- txt(c,'COUT',2,52,d>=tc[4]?(cr[4]?RED:INK):MID);
- txt(c,d>=tc[4]?'= '+((A+B+S.cin)&15)+(cr[4]?' +COUT':''):'= ?',4,150,INK);
- txt(c,'XOR',140,150,MID);gate(c,'XOR',166,149,1,false);txt(c,'AND',186,150,MID);gate(c,'AND',212,149,1,false);txt(c,'OR',232,150,MID);gate(c,'OR',252,149,1,false);
- px(c,272,150,8,8,RED);txt(c,'=1',282,150,MID);}
+// ════ RIPPLE-CARRY ADDER, GATE LEVEL ════
+// Per bit: P = A^B, G = A&B, T = P&Cin, Cout = G|T, S = P^Cin.
+function rippleTiming(A,B,cin){var cr=[cin],tc=[0],P=[],G=[],T=[],tT=[],tS=[];
+ for(var i=0;i<4;i++){P[i]=bit(A,i)^bit(B,i);G[i]=bit(A,i)&bit(B,i);T[i]=P[i]&cr[i];tT[i]=Math.max(1,tc[i])+1;tS[i]=Math.max(1,tc[i])+1;cr.push(G[i]|T[i]);tc.push(tT[i]+1);}
+ return {cr:cr,tc:tc,P:P,G:G,T:T,tT:tT,tS:tS};}
+function drawRippleGates(c,t,S){var d=Math.floor((t-S.t0)/2),A=S.A,B=S.B,R=rippleTiming(A,B,S.cin);
+ header(c,d,'RIPPLE CARRY · GATES');
+ for(var i=0;i<4;i++){var x=8+(3-i)*78,a=bit(A,i),b=bit(B,i),P=R.P[i],G=R.G[i],T=R.T[i],ci=R.cr[i],co=R.cr[i+1],s=P^ci;
+  var gX1=[x+14,32],gA1=[x+14,44],gA2=[x+40,56],gX2=[x+40,74],gO1=[x+56,56];
+  txt(c,'A'+i+'='+a,x,20,a?RED:INK);txt(c,'B'+i+'='+b,x+36,20,b?RED:INK);
+  // A fans out to X1.in1 and A1.in1
+  var ca=a?RED:INK,cb=b?RED:INK,p,q;
+  V_(c,x+3,29,46,ca);p=pinIn('XOR',gX1[0],gX1[1],0);H_(c,x+3,p[0],p[1],ca);dot(c,x+3,p[1],ca);p=pinIn('AND',gA1[0],gA1[1],0);H_(c,x+3,p[0],p[1],ca);
+  // B jogs left under its label, then fans out to X1.in2 and A1.in2
+  V_(c,x+39,29,31,cb);H_(c,x+7,x+39,31,cb);V_(c,x+7,31,50,cb);p=pinIn('XOR',gX1[0],gX1[1],1);H_(c,x+7,p[0],p[1],cb);dot(c,x+7,p[1],cb);p=pinIn('AND',gA1[0],gA1[1],1);H_(c,x+7,p[0],p[1],cb);
+  gate(c,'XOR',gX1[0],gX1[1],d>=1?(P?2:1):0,d===1);gate(c,'AND',gA1[0],gA1[1],d>=1?(G?2:1):0,d===1);
+  // P rail (x+34) feeds A2.in1 and X2.in1
+  var cp=wcol(d>=1,P);p=pinOut('XOR',gX1[0],gX1[1]);H_(c,p[0],x+34,p[1],cp);V_(c,x+34,p[1],76,cp);
+  p=pinIn('AND',gA2[0],gA2[1],0);H_(c,x+34,p[0],p[1],cp);dot(c,x+34,p[1],cp);p=pinIn('XOR',gX2[0],gX2[1],0);H_(c,x+34,p[0],p[1],cp);
+  // Cin rail (x+37) comes up from the carry bus at y=100, feeds A2.in2 and X2.in2
+  var cc=wcol(d>=R.tc[i],ci);V_(c,x+37,62,100,cc);p=pinIn('AND',gA2[0],gA2[1],1);H_(c,x+37,p[0],p[1],cc);p=pinIn('XOR',gX2[0],gX2[1],1);H_(c,x+37,p[0],p[1],cc);dot(c,x+37,p[1],cc);
+  // G -> O1.in1 (around the right of A2)
+  var cg=wcol(d>=1,G);p=pinOut('AND',gA1[0],gA1[1]);q=pinIn('OR',gO1[0],gO1[1],0);H_(c,p[0],x+54,p[1],cg);V_(c,x+54,p[1],q[1],cg);H_(c,x+54,q[0],q[1],cg);
+  // T -> O1.in2
+  var ct=wcol(d>=R.tT[i],T);p=pinOut('AND',gA2[0],gA2[1]);q=pinIn('OR',gO1[0],gO1[1],1);H_(c,p[0],x+52,p[1],ct);V_(c,x+52,p[1],q[1],ct);H_(c,x+52,q[0],q[1],ct);
+  gate(c,'AND',gA2[0],gA2[1],d>=R.tT[i]?(T?2:1):0,d===R.tT[i]);
+  gate(c,'XOR',gX2[0],gX2[1],d>=R.tS[i]?(s?2:1):0,d===R.tS[i]);
+  gate(c,'OR',gO1[0],gO1[1],d>=R.tc[i+1]?(co?2:1):0,d===R.tc[i+1]);
+  // Cout: up (x+71) -> top bus y=16 -> left gap (x-2) -> down to y=100 -> into next column's Cin rail
+  var co_=wcol(d>=R.tc[i+1],co);p=pinOut('OR',gO1[0],gO1[1]);H_(c,p[0],x+71,p[1],co_);V_(c,x+71,16,p[1],co_);
+  if(i<3){H_(c,x-2,x+71,16,co_);V_(c,x-2,16,100,co_);H_(c,x-41,x-2,100,co_);}
+  else{H_(c,4,x+71,16,co_);V_(c,4,16,104,co_);txt(c,'COUT',2,106,d>=R.tc[4]?(co?RED:INK):MID);}
+  // S output
+  var cs=wcol(d>=R.tS[i],s);p=pinOut('XOR',gX2[0],gX2[1]);H_(c,p[0],p[0]+4,p[1],cs);
+  txt(c,'S'+i+'='+(d>=R.tS[i]?s:'?'),x+40,90,d>=R.tS[i]?(s?RED:INK):MID);}
+ // Cin enters bit 0 from the right edge
+ var c0=wcol(true,S.cin);V_(c,318,16,100,c0);H_(c,242+37,318,100,c0);txt(c,'CIN',290,106,S.cin?RED:MID);
+ var done=d>=R.tc[4];txt(c,done?'= '+((A+B+S.cin)&15)+(R.cr[4]?' +COUT':''):'= ?',4,130,INK);
+ txt(c,done?'DONE: '+R.tc[4]+' GATE DELAYS':'CARRY RIPPLES RIGHT TO LEFT',4,146,done?INK:MID);
+ legend(c,4,170);}
 
-function drawClaGates(c,t,S){var d=Math.floor((t-S.t0)/2),A=S.A,B=S.B,P=[],G=[],C=[S.cin];
- for(var i=0;i<4;i++){P[i]=bit(A,i)^bit(B,i);G[i]=bit(A,i)&bit(B,i);}
- // C_j = G_{j-1} + Σ_k (G_{k-1} or C0) · P_k..P_{j-1}
- var terms=[];for(var j=1;j<=4;j++){var tj=[];for(var k=0;k<j;k++){var v=k===0?S.cin:G[k-1];for(var m=k;m<j;m++)v&=P[m];tj.push(v);}terms.push(tj);var cj=G[j-1];tj.forEach(function(v){cj|=v;});C.push(cj);}
- header(c,S,d,'CARRY LOOKAHEAD · GATES',d<1?'inputs settling':d<2?'t=1: every P and G at once':d<3?'t=2: every AND term at once':d<4?'t=3: every carry at once':'DONE: 4 GATE DELAYS');
- for(var i=0;i<4;i++){var x=8+(3-i)*78,a=bit(A,i),b=bit(B,i);
-  txt(c,'A'+i+'='+a,x,16,a?RED:INK);txt(c,'B'+i+'='+b,x+40,16,b?RED:INK);
-  gate(c,'XOR',x+4,28,d>=1?(P[i]?2:1):0,d===1);gate(c,'AND',x+40,28,d>=1?(G[i]?2:1):0,d===1);
-  // P/G bus drop
-  wireH(c,x+4,x+56,42,wcol(d>=1,P[i]|G[i]));}
- // lookahead block: group for C_j under column j-1
- for(var j=1;j<=4;j++){var x=8+(3-(j-1))*78,tj=terms[j-1];
-  wireV(c,x+30,42,48,wcol(d>=1,1));
-  for(var k=0;k<j;k++)gate(c,'AND',x+4,50+k*12,d>=2?(tj[k]?2:1):0,d===2);
-  for(var k=0;k<j;k++)wireH(c,x+16,x+40,54+k*12,wcol(d>=2,tj[k]));
-  wireV(c,x+40,54,54+(j-1)*12,wcol(d>=2,tj.indexOf(1)>=0));
-  gate(c,'OR',x+42,54+(j-1)*6,d>=3?(C[j]?2:1):0,d===3);
-  txt(c,'C'+j,x+56,56+(j-1)*6,d>=3?(C[j]?RED:INK):MID);}
- // sums
- for(var i=0;i<4;i++){var x=8+(3-i)*78,tS=i===0?2:4,s=P[i]^C[i];
-  wireH(c,x+4,x+70,112,wcol(d>=(i===0?0:3),C[i]));
-  gate(c,'XOR',x+4,118,d>=tS?(s?2:1):0,d===tS);txt(c,'S'+i+'='+(d>=tS?s:'?'),x+20,119,d>=tS?(s?RED:INK):MID);}
- txt(c,'CIN='+S.cin,264,104,S.cin?RED:MID);
- txt(c,d>=4?'= '+((A+B+S.cin)&15)+(C[4]?' +COUT':''):'= ?',4,150,INK);
- txt(c,'RIPPLE: 9 DELAYS',156,150,MID);}
+// ════ CARRY-LOOKAHEAD, GATE LEVEL (sum-of-products array) ════
+// C_j = G_{j-1} + sum over k of (G_{k-1} or C0) * P_k ... P_{j-1};  S_i = P_i ^ C_i
+var SIG=['P3','G3','P2','G2','P1','G1','P0','G0','C0'];
+function sigX(n){return 14+18*SIG.indexOf(n);}
+function claModel(A,B,cin){var P=[],G=[];for(var i=0;i<4;i++){P[i]=bit(A,i)^bit(B,i);G[i]=bit(A,i)&bit(B,i);}
+ var val={C0:cin};for(var i=0;i<4;i++){val['P'+i]=P[i];val['G'+i]=G[i];}
+ var groups=[],y=38,C=[cin];
+ for(var j=1;j<=4;j++){var rows=[{kind:'G',sigs:['G'+(j-1)],y:y}];y+=10;
+  for(var k=j-1;k>=0;k--){var sg=[];for(var m=j-1;m>=k;m--)sg.push('P'+m);sg.push(k===0?'C0':'G'+(k-1));rows.push({kind:'T',sigs:sg,y:y});y+=10;}
+  rows.forEach(function(r){r.v=r.sigs.reduce(function(a,n){return a&val[n];},1);});
+  var cj=rows.reduce(function(a,r){return a|r.v;},0);C.push(cj);groups.push({j:j,rows:rows,top:rows[0].y-3,bot:rows[rows.length-1].y+3,v:cj});y+=12;}
+ return {P:P,G:G,C:C,val:val,groups:groups};}
+function tallOR(c,gx,top,bot,st,fresh){var mid=Math.round((top+bot)/2),col=st?INK:L1C,w=14;
+ for(var y=top;y<=bot;y++){var u=Math.abs(y-mid)/Math.max(1,(bot-top)/2),xr=gx+Math.round(w-(w-5)*u*u);
+  if(st===2||fresh)px(c,gx+3,y,Math.max(0,xr-gx-3),1,st===2?RED:TINT);px(c,gx+2,y,1,1,col);px(c,xr,y,1,1,col);}
+ H_(c,gx,gx+5,top,col);H_(c,gx,gx+5,bot,col);return [gx+w+1,mid];}
+function drawClaGates(c,t,S){var d=Math.floor((t-S.t0)/2),M=claModel(S.A,S.B,S.cin),val=M.val;
+ header(c,d,'CARRY LOOKAHEAD · GATES');
+ var ready=function(n){return n==='C0'?true:d>=1;};
+ // each signal line runs down only as far as its last connection
+ var last={};M.groups.forEach(function(g){g.rows.forEach(function(r){r.sigs.forEach(function(n){last[n]=Math.max(last[n]||0,r.y);});});});
+ var SY=[228,240,252,264];for(var i=0;i<4;i++){last['P'+i]=Math.max(last['P'+i]||0,SY[i]-2);}last.C0=Math.max(last.C0,SY[0]+2);
+ SIG.forEach(function(n){var x=sigX(n),v=val[n],col=wcol(ready(n),v);txt(c,n,x-7,18,ready(n)&&v?RED:(ready(n)?INK:MID));V_(c,x,28,last[n],col);});
+ var lanes={1:224,2:220,3:216,4:212};
+ M.groups.forEach(function(g){
+  g.rows.forEach(function(r){var left=Math.min.apply(null,r.sigs.map(sigX));
+   if(r.kind==='T'){var cl=wcol(d>=2,r.v);H_(c,left,175,r.y,cl);gate(c,'AND',176,r.y-4,d>=2?(r.v?2:1):0,d===2);H_(c,186,193,r.y,cl);}
+   else{H_(c,left,193,r.y,wcol(d>=1,r.v));}
+   r.sigs.forEach(function(n){dot(c,sigX(n),r.y,wcol(ready(n),val[n]));});});
+  var o=tallOR(c,191,g.top,g.bot,d>=3?(g.v?2:1):0,d===3),cc=wcol(d>=3,g.v),lx=lanes[g.j];
+  H_(c,o[0],lx,o[1],cc);txt(c,'C'+g.j,194,g.bot+2,d>=3?(g.v?RED:INK):MID);
+  if(g.j<4){var sy=SY[g.j]+2;V_(c,lx,o[1],sy,cc);H_(c,lx,251,sy,cc);}
+  else{V_(c,lx,o[1],274,cc);H_(c,lx,lx+3,274,cc);txt(c,'COUT',lx+5,270,d>=3?(g.v?RED:INK):MID);}});
+ // sums: S_i = P_i ^ C_i
+ for(var i=0;i<4;i++){var y=SY[i],s=M.P[i]^M.C[i],tS=i===0?2:4,pX=sigX('P'+i),cp=wcol(d>=1,M.P[i]);
+  H_(c,pX,251,y-2,cp);dot(c,pX,y-2,cp);
+  if(i===0){var c0=wcol(true,S.cin);H_(c,sigX('C0'),251,y+2,c0);dot(c,sigX('C0'),y+2,c0);}
+  gate(c,'XOR',250,y-4,d>=tS?(s?2:1):0,d===tS);H_(c,262,265,y,wcol(d>=tS,s));
+  txt(c,'S'+i+'='+(d>=tS?s:'?'),268,y-3,d>=tS?(s?RED:INK):MID);}
+ var done=d>=4;txt(c,done?'= '+((S.A+S.B+S.cin)&15)+(M.C[4]?' +COUT':''):'= ?',4,281,INK);
+ txt(c,d<1?'INPUTS SETTLING':d<2?'1: P AND G':d<3?'2: ALL AND TERMS':d<4?'3: ALL CARRIES':'DONE: 4 GATE DELAYS',112,281,done?INK:RED);}
 
+function legend(c,x,y){txt(c,'XOR',x,y,MID);gate(c,'XOR',x+26,y-1,1,false);txt(c,'AND',x+46,y,MID);gate(c,'AND',x+72,y-1,1,false);txt(c,'OR',x+90,y,MID);gate(c,'OR',x+108,y-1,1,false);
+ px(c,x+128,y,8,8,RED);txt(c,'= 1',x+138,y,MID);dot(c,x+174,y+4,INK);txt(c,'JOINED',x+180,y,MID);
+ txt(c,'CROSSING WITHOUT A DOT = NOT JOINED',x,y+16,MID);}
+
+// ════ RACE (block level) ════
 function drawRace(c,t,S){var n=S.n,d=Math.floor((t-S.t0)/2),cw=Math.floor(272/n),X=40;var A=S.A,B=S.B,cr=[S.cin];
  for(var i=0;i<n;i++)cr.push((bit(A,i)&bit(B,i))|((bit(A,i)^bit(B,i))&cr[i]));
  var rDone=2*n,cDone=n===8?6:4,cCar=n===8?5:3;
- txt(c,'RIPPLE',4,4,INK);txt(c,'LOOKAHEAD',4,96,INK);txt(c,'DELAY '+d,236,4,RED);
+ txt(c,'RIPPLE',4,4,INK);txt(c,'LOOKAHEAD',4,96,INK);txt(c,'DELAY '+Math.min(d,99),236,4,RED);
  for(var i=0;i<n;i++){var x=X+(n-1-i)*cw,a=bit(A,i),b=bit(B,i);
   var cRdy=d>=2*i,sRdy=d>=2*i+2;box(c,x,18,cw-4,34,INK,PAPER);txt(c,''+a+b,x+3,22,INK);txt(c,sRdy?String((a^b)^cr[i]):'?',x+3,36,sRdy?RED:MID);
   var carryRdy=d>=2*(i+1);if(i<n-1)hl(c,x-4,x+1,32,carryRdy&&cr[i+1]?RED:(carryRdy?INK:L2C));
@@ -339,7 +394,7 @@ function drawRace(c,t,S){var n=S.n,d=Math.floor((t-S.t0)/2),cw=Math.floor(272/n)
  box(c,X,138,n*cw-4,14,INK,d>=2&&d<cCar?TINT:PAPER);if(n*cw>200)txt(c,'C = G + P*C  (ALL AT ONCE)',X+6,141,d>=cCar?RED:INK);
  var mx=2*n;txt(c,'RIPPLE',4,178,INK);bar(c,58,176,100,12,Math.min(d,rDone)/mx,d>=rDone?INK:MID);txt(c,String(rDone),162,178,INK);
  txt(c,'CLA',196,178,INK);bar(c,224,176,64,12,Math.min(d,cDone)/mx,RED);txt(c,String(cDone),292,178,RED);
- txt(c,'= '+((A+B+S.cin)&((1<<n)-1))+(cr[n]?' +COUT':''),4,190,INK);}
+ txt(c,'= '+((A+B+S.cin)&((1<<n)-1))+(cr[n]?' +COUT':''),4,190,INK);txt(c,'1 STEP = 1 GATE DELAY',148,190,MID);}
 function draw(c,t,S){bg(c);if(S.view==='ripple')drawRippleGates(c,t,S);else if(S.view==='cla')drawClaGates(c,t,S);else drawRace(c,t,S);}
 function onCanvas(){return false;}
 function extras(S,self){var mk=function(key){var out=[];for(var i=S.n-1;i>=0;i--)(function(i){var v=bit(S[key],i);out.push({label:key+i+'='+v,pick:function(){S[key]^=(1<<i);S.rs=true;self.bump();},bg:v?'#111111':'#ffffff',fg:v?'#ffffff':'#111111'});})(i);return out;};
@@ -353,8 +408,8 @@ function controls(S,self){var e=extras(S,self);return [[{k:'label',t:'VIEW'}].co
  [{k:'label',t:'A'}].concat(e.abits.map(function(b){return {k:'btn',t:b.label,on:b.pick,act:b.bg==='#111111'};})),
  [{k:'label',t:'B'}].concat(e.bbits.map(function(b){return {k:'btn',t:b.label,on:b.pick,act:b.bg==='#111111'};})),
  [{k:'btn',t:e.cinLabel,on:e.toggleCin,act:!!S.cin},{k:'btn',t:e.widthLabel,on:e.toggleWidth},{k:'label',t:e.sumLabel}]];}
-var hint='Gate views light each XOR / AND / OR as its output settles, one gate delay per step; red means 1.';
-return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, controls: controls, hint: hint };
+var hint='Gate views light each XOR / AND / OR as its output settles, one gate delay per step. Red = 1; a dot joins wires, a plain crossing does not. In the lookahead view each row ANDs the signals it has dots on.';
+return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, onHover: typeof onHover === 'function' ? onHover : null, controls: controls, hint: hint, H: typeof CH === 'function' ? CH : function () { return 200; } };
 })();
 SIMS[1] = (function () {
 var VTH=0.45,K=2.0,LAM=0.1;
@@ -386,5 +441,5 @@ function extras(S,self){return {vgs:S.vgs,vds:S.vds,setVgs:function(e){S.vgs=+e.
 function controls(S,self){var e=extras(S,self);return [[{k:'range',t:'VGS',min:0,max:1.2,step:0.01,v:e.vgs,on:e.setVgs,out:e.vgsLabel},{k:'range',t:'VDS',min:0,max:1.2,step:0.01,v:e.vds,on:e.setVds,out:e.vdsLabel}],
  [{k:'btn',t:e.sweepLabel,on:e.toggleSweep,act:S.sweep}]];}
 var hint='Raise Vgs past 0.45 V to form the channel; raise Vds past Vgs−Vth to pinch it off.';
-return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, controls: controls, hint: hint };
+return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, onHover: typeof onHover === 'function' ? onHover : null, controls: controls, hint: hint, H: typeof CH === 'function' ? CH : function () { return 200; } };
 })();

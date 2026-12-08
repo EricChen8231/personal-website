@@ -17,8 +17,10 @@ type Sim = {
   step: (S: Record<string, unknown>, t: number) => void;
   draw: (c: CanvasRenderingContext2D, t: number, S: Record<string, unknown>) => void;
   onCanvas: (S: Record<string, unknown>, x: number, y: number) => boolean;
+  onHover: ((S: Record<string, unknown>, x: number | null, y: number | null) => boolean) | null;
   controls: (S: Record<string, unknown>, self: { bump: () => void }) => Ctrl[][];
   hint: string;
+  H: (S: Record<string, unknown>) => number;
 };
 
 const TITLES: Record<number, string> = {
@@ -84,10 +86,22 @@ export default function SimPanel({ layer }: { layer: number }) {
     },
   };
   const rows = sim.controls(S, self);
+  const H = sim.H(S);
 
   const onCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
-    if (sim.onCanvas(S, (e.clientX - r.left) * 320 / r.width, (e.clientY - r.top) * 200 / r.height)) self.bump();
+    if (sim.onCanvas(S, (e.clientX - r.left) * 320 / r.width, (e.clientY - r.top) * sim.H(S) / r.height)) self.bump();
+  };
+
+  const onCanvasMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    if (!sim.onHover) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    if (sim.onHover(S, (e.clientX - r.left) * 320 / r.width, (e.clientY - r.top) * sim.H(S) / r.height))
+      (wrapRef.current as (HTMLDivElement & { __redraw?: () => void }) | null)?.__redraw?.();
+  };
+  const onCanvasLeave = () => {
+    if (sim.onHover && sim.onHover(S, null, null))
+      (wrapRef.current as (HTMLDivElement & { __redraw?: () => void }) | null)?.__redraw?.();
   };
 
   return (
@@ -100,7 +114,9 @@ export default function SimPanel({ layer }: { layer: number }) {
         </button>
       </div>
       <div className="sim-screen">
-        <canvas ref={canvasRef} width={320} height={200} onClick={onCanvasClick}
+        <canvas ref={canvasRef} width={320} height={H} onClick={onCanvasClick}
+          style={{ aspectRatio: `320 / ${H}` }}
+          onMouseMove={onCanvasMove} onMouseLeave={onCanvasLeave}
           role="img" aria-label={`${TITLES[layer]} simulation`} />
       </div>
       <div className="sim-controls">
