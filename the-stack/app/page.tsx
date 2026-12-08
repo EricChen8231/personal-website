@@ -77,7 +77,7 @@ export default function Page() {
                 <div className="project-name">Parallel MCCFR — NLH Poker Solver</div>
                 <div className="project-tech">CUDA C++ · cuRAND · OpenMP · MPI · A100 GPUs</div>
                 <div className="project-desc">Poker AI approximating Nash equilibrium via Monte Carlo CFR self-play and Linear CFR+ (the algorithm behind Pluribus). Ported to CUDA C++ for 65k simultaneous games per A100 kernel — high-throughput parallel self-play. Live-play bot with hash-based strategy lookup for sub-microsecond decision latency.</div>
-                <a href="https://github.com/ericchen8231/cuda-mccfr" target="_blank" rel="noopener noreferrer" className="project-link">github ↗</a>
+                <a href="https://github.com/EricChen8231/Parallel-MCCFR-for-Multiplayer-NLH" target="_blank" rel="noopener noreferrer" className="project-link">github ↗</a>
               </div>
             </div>
             <div className="open-to">
