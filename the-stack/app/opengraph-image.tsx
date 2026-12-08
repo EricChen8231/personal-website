@@ -1,113 +1,136 @@
 import { ImageResponse } from 'next/og';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
-// Generated at build time and emitted as a static PNG asset.
-// Next.js auto-wires this into og:image, twitter:image, and the image dimensions.
+// Link preview (og:image / twitter:image), drawn at build time in the Pixel Quest "Ink" style.
+// The pixel fonts live in app/og-fonts (SIL Open Font License, see the OFL-*.txt files there).
 
 // Required for `output: "export"` — tells Next to materialize the PNG at build time
 // rather than treating this as a runtime-dynamic route.
 export const dynamic = 'force-static';
-export const alt = 'Eric Chen — L1 → L7';
+export const alt = 'Eric Chen — From 45nm CMOS cells to production APIs';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
+const INK = '#111111';
+const RED = '#d62718';
+const PAPER = '#ffffff';
+const GRID = '#e9e9e5';
+const MID = '#6f6f6f';
+
+const LAYERS = [
+  ['L7', 'APP'],
+  ['L6', 'NET'],
+  ['L5', 'COMPILER'],
+  ['L4', 'ARCH'],
+  ['L3', 'RTL'],
+  ['L2', 'CIRCUIT'],
+  ['L1', 'PHYSICS'],
+];
+
 export default async function OG() {
+  const dir = join(process.cwd(), 'app', 'og-fonts');
+  const [pixel, dot] = await Promise.all([
+    readFile(join(dir, 'PressStart2P.woff')),
+    readFile(join(dir, 'DotGothic16.woff')),
+  ]);
+
   return new ImageResponse(
     (
       <div
         style={{
-          height: '100%',
           width: '100%',
-          background: '#0d1117',
-          color: '#e6edf3',
+          height: '100%',
           display: 'flex',
-          flexDirection: 'column',
-          padding: '70px 80px',
-          fontFamily: 'monospace',
-          position: 'relative',
+          background: PAPER,
+          backgroundImage: `linear-gradient(${GRID} 2px, transparent 2px), linear-gradient(90deg, ${GRID} 2px, transparent 2px)`,
+          backgroundSize: '32px 32px',
+          padding: '48px 56px',
+          gap: 32,
+          fontFamily: 'DotGothic16',
+          color: INK,
         }}
       >
-        {/* Terminal-style prompt line */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 22, color: '#8b949e' }}>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <div style={{ width: 12, height: 12, borderRadius: 999, background: '#ef4444' }} />
-            <div style={{ width: 12, height: 12, borderRadius: 999, background: '#f59e0b' }} />
-            <div style={{ width: 12, height: 12, borderRadius: 999, background: '#22c55e' }} />
+        {/* title screen card */}
+        <div
+          style={{
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            background: PAPER,
+            border: `6px solid ${INK}`,
+            boxShadow: `12px 12px 0 ${INK}`,
+            padding: '40px 44px 36px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontFamily: 'PressStart2P', fontSize: 20, color: RED }}>
+            <div style={{ width: 14, height: 14, background: RED }} />
+            NEW GAME - 2027 SEASON
           </div>
-          <div style={{ display: 'flex' }}>~ % ./eric_chen --trace-execution</div>
+          <div style={{ display: 'flex', fontFamily: 'PressStart2P', fontSize: 72, marginTop: 34 }}>ERIC CHEN</div>
+          <div style={{ display: 'flex', fontSize: 31, marginTop: 30 }}>From 45nm CMOS cells to production APIs.</div>
+          <div style={{ display: 'flex', fontSize: 24, marginTop: 14, color: MID }}>USC Viterbi · B.S. CECS · M.S. ECE · Los Angeles</div>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 14,
+              marginTop: 'auto',
+              border: `3px dashed ${INK}`,
+              padding: '14px 18px',
+              fontSize: 25,
+            }}
+          >
+            <div style={{ width: 14, height: 14, background: RED }} />
+            Incoming CPU Physical Design intern · joining Intel full-time in 2027
+          </div>
         </div>
 
-        {/* Headline */}
-        <div
-          style={{
-            fontSize: 132,
-            fontWeight: 800,
-            letterSpacing: -5,
-            lineHeight: 1,
-            marginTop: 38,
-            display: 'flex',
-          }}
-        >
-          Eric Chen
-        </div>
-
-        <div
-          style={{
-            fontSize: 30,
-            color: '#8b949e',
-            marginTop: 22,
-            lineHeight: 1.35,
-            maxWidth: 880,
-            display: 'flex',
-          }}
-        >
-          From 45nm CMOS cells to production APIs.
-        </div>
-
-        {/* L1 → L7 strip */}
-        <div
-          style={{
-            marginTop: 'auto',
-            display: 'flex',
-            gap: 18,
-            fontSize: 18,
-            color: '#6e7681',
-            flexWrap: 'wrap',
-          }}
-        >
-          {[
-            ['L7', 'Application'],
-            ['L6', 'Network'],
-            ['L5', 'Compiler'],
-            ['L4', 'Arch'],
-            ['L3', 'RTL'],
-            ['L2', 'Circuit'],
-            ['L1', 'Physics'],
-          ].map(([id, name]) => (
-            <div key={id} style={{ display: 'flex', gap: 6 }}>
-              <span style={{ color: '#e6edf3' }}>{id}</span>
-              <span>{name}</span>
-            </div>
-          ))}
-        </div>
-
-        {/* Status badge top-right */}
-        <div
-          style={{
-            position: 'absolute',
-            right: 80,
-            top: 84,
-            fontSize: 18,
-            color: '#3fb950',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-          }}
-        >
-          <div style={{ width: 10, height: 10, background: '#3fb950', borderRadius: 999 }} />
-          <div style={{ display: 'flex' }}>joining intel · 2027</div>
+        {/* stack menu */}
+        <div style={{ width: 290, display: 'flex', flexDirection: 'column' }}>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              background: PAPER,
+              border: `6px solid ${INK}`,
+              boxShadow: `12px 12px 0 ${INK}`,
+              padding: '24px 26px',
+              gap: 17,
+              fontFamily: 'PressStart2P',
+              fontSize: 18,
+            }}
+          >
+            <div style={{ display: 'flex', fontSize: 14, color: MID }}>THE STACK</div>
+            {LAYERS.map(([id, name], i) => (
+              <div key={id} style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                <div style={{ width: 12, height: 12, background: i === 0 ? RED : 'transparent' }} />
+                <div style={{ display: 'flex', color: i === 0 ? RED : INK }}>{id}</div>
+                <div style={{ display: 'flex', fontSize: 14, color: i === 0 ? RED : MID }}>{name}</div>
+              </div>
+            ))}
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              marginTop: 'auto',
+              background: INK,
+              color: PAPER,
+              padding: '14px 18px',
+              fontSize: 22,
+            }}
+          >
+            ericchen8231.github.io
+          </div>
         </div>
       </div>
     ),
-    { ...size }
+    {
+      ...size,
+      fonts: [
+        { name: 'PressStart2P', data: pixel, style: 'normal', weight: 400 },
+        { name: 'DotGothic16', data: dot, style: 'normal', weight: 400 },
+      ],
+    }
   );
 }
