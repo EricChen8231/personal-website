@@ -307,8 +307,12 @@ export default function Page() {
                 <div className="project-desc">I enjoy playing poker.</div>
               </div>
               <div className="project-item">
+                <div className="project-name">The Showdown — Live Tournament</div>
+                <div className="project-desc">Recently attended The Showdown poker tournament. Live poker adds a layer the solvers can&apos;t fully capture — physical tells, table dynamics, real-time range adjustments under pressure.</div>
+              </div>
+              <div className="project-item">
                 <div className="project-name">Puzzles &amp; Problem Sets</div>
-                <div className="project-desc">Jane Street monthly puzzles, competitive programming, and the occasional AoC. Enjoy problems where the elegant solution is orders of magnitude faster than brute force.</div>
+                <div className="project-desc">Jane Street monthly puzzles and competitive programming. Enjoy problems where the elegant solution is orders of magnitude faster than brute force.</div>
               </div>
             </div>
           </div>
