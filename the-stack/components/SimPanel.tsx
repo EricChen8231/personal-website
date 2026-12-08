@@ -9,15 +9,19 @@ type Ctrl =
   | { k: 'label'; t: string }
   | { k: 'btn'; t: string; on: () => void; act?: boolean; danger?: boolean }
   | { k: 'range'; t: string; min: number; max: number; step: number; v: number; on: (e: { target: { value: string } }) => void; out: string }
-  | { k: 'text'; t: string; v: string; on: (e: { target: { value: string } }) => void };
+  | { k: 'text'; t: string; v: string; on: (e: { target: { value: string } }) => void }
+  | { k: 'select'; t: string; v: number; opts: { v: number; t: string }[]; on: (e: { target: { value: string } }) => void };
 
 type Sim = {
   initSim: () => Record<string, unknown>;
   step: (S: Record<string, unknown>, t: number) => void;
   draw: (c: CanvasRenderingContext2D, t: number, S: Record<string, unknown>) => void;
   onCanvas: (S: Record<string, unknown>, x: number, y: number) => boolean;
+  onHover: ((S: Record<string, unknown>, x: number | null, y: number | null) => boolean) | null;
+  onDrag: ((S: Record<string, unknown>, x: number, y: number, first: boolean) => boolean) | null;
   controls: (S: Record<string, unknown>, self: { bump: () => void }) => Ctrl[][];
   hint: string;
+  H: (S: Record<string, unknown>) => number;
 };
 
 const TITLES: Record<number, string> = {
@@ -40,6 +44,7 @@ export default function SimPanel({ layer }: { layer: number }) {
   const [, bump] = useReducer((n: number) => n + 1, 0);
   const [playing, setPlaying] = useState(true);
   const playingRef = useRef(true);
+  const drag = useRef({ down: false, first: true, painted: 0 });
   playingRef.current = playing;
 
   useEffect(() => {
@@ -83,10 +88,34 @@ export default function SimPanel({ layer }: { layer: number }) {
     },
   };
   const rows = sim.controls(S, self);
+  const H = sim.H(S);
 
   const onCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    // A drag that already painted should not also toggle the pixel under the cursor.
+    if (drag.current.painted > 0) { drag.current.painted = 0; return; }
     const r = e.currentTarget.getBoundingClientRect();
-    if (sim.onCanvas(S, (e.clientX - r.left) * 320 / r.width, (e.clientY - r.top) * 200 / r.height)) self.bump();
+    if (sim.onCanvas(S, (e.clientX - r.left) * 320 / r.width, (e.clientY - r.top) * sim.H(S) / r.height)) self.bump();
+  };
+
+  const onCanvasDown = () => { drag.current = { down: true, first: true, painted: 0 }; };
+  const onCanvasUp = () => { drag.current.down = false; };
+  const onCanvasMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    if (sim.onDrag && drag.current.down && (e.buttons & 1)) {
+      const first = drag.current.first; drag.current.first = false;
+      if (sim.onDrag(S, (e.clientX - r.left) * 320 / r.width, (e.clientY - r.top) * sim.H(S) / r.height, first)) {
+        drag.current.painted++; self.bump();
+      }
+      return;
+    }
+    if (!sim.onHover) return;
+    if (sim.onHover(S, (e.clientX - r.left) * 320 / r.width, (e.clientY - r.top) * sim.H(S) / r.height))
+      (wrapRef.current as (HTMLDivElement & { __redraw?: () => void }) | null)?.__redraw?.();
+  };
+  const onCanvasLeave = () => {
+    drag.current.down = false;
+    if (sim.onHover && sim.onHover(S, null, null))
+      (wrapRef.current as (HTMLDivElement & { __redraw?: () => void }) | null)?.__redraw?.();
   };
 
   return (
@@ -99,7 +128,10 @@ export default function SimPanel({ layer }: { layer: number }) {
         </button>
       </div>
       <div className="sim-screen">
-        <canvas ref={canvasRef} width={320} height={200} onClick={onCanvasClick}
+        <canvas ref={canvasRef} width={320} height={H} onClick={onCanvasClick}
+          style={{ aspectRatio: `320 / ${H}` }}
+          onMouseMove={onCanvasMove} onMouseLeave={onCanvasLeave}
+          onMouseDown={onCanvasDown} onMouseUp={onCanvasUp}
           role="img" aria-label={`${TITLES[layer]} simulation`} />
       </div>
       <div className="sim-controls">
@@ -117,6 +149,14 @@ export default function SimPanel({ layer }: { layer: number }) {
                   <input type="range" min={c.min} max={c.max} step={c.step} value={c.v}
                     onChange={e => c.on({ target: { value: e.target.value } })} />
                   <span className="sim-out">{c.out}</span>
+                </label>
+              );
+              if (c.k === 'select') return (
+                <label className="sim-select" key={ci}>
+                  <span className="sim-label">{c.t}</span>
+                  <select value={c.v} onChange={e => c.on({ target: { value: e.target.value } })}>
+                    {c.opts.map(o => <option key={o.v} value={o.v}>{o.t}</option>)}
+                  </select>
                 </label>
               );
               return (
