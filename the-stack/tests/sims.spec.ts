@@ -84,9 +84,16 @@ test.describe('Interactive layer sims', () => {
   test('L7 sample buttons and noise respond', async ({ page }) => {
     const sim = page.locator('[data-sim="7"]');
     await sim.scrollIntoViewIfNeeded();
+    const train = sim.getByRole('button', { name: 'TRAIN', exact: true });
+    await expect(train).toHaveAttribute('aria-pressed', 'true');
+    await expect(sim.locator('select')).toHaveValue('0');
     const bird = sim.getByRole('button', { name: 'BIRD' });
     await bird.click();
     await expect(bird).toHaveAttribute('aria-pressed', 'true');
+    await expect(train).not.toHaveAttribute('aria-pressed', 'true');
+    await train.click();
+    await expect(train).toHaveAttribute('aria-pressed', 'true');
+    await bird.click();
     await sim.getByRole('button', { name: '+ NOISE' }).click();
     await expect(bird).not.toHaveAttribute('aria-pressed', 'true');
     await bird.click();

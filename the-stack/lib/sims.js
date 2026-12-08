@@ -58,11 +58,11 @@ function junk(R){var o=blank(),k=R();
 var TEST=(function(){var R=seeded(7),T=[];for(var r=0;r<8;r++)for(var k=0;k<3;k++)T.push({x:inVec(aug(BASE[k],R)),k:k});return T;})();
 function target(k){return [0,1,2].map(function(j){return k<0?1/3:(j===k?1-SMOOTH+SMOOTH/3:SMOOTH/3);});}
 function nodeY(l,i){return 34+(i+0.5)*(124/LN[l]);}
-function resetW(S){S.W=[];S.b=[];for(var l=0;l<3;l++){var m=[];for(var i=0;i<LN[l];i++){var r=[];for(var j=0;j<LN[l+1];j++)r.push(rnd()*Math.sqrt(3/LN[l]));m.push(r);}S.W.push(m);var z=[];for(var j=0;j<LN[l+1];j++)z.push(0.05);S.b.push(z);}S.epoch=0;S.hist=[];evalAll(S);fwd(S);}
+function resetW(S){S.seen=0;S.queue=[];S.W=[];S.b=[];for(var l=0;l<3;l++){var m=[];for(var i=0;i<LN[l];i++){var r=[];for(var j=0;j<LN[l+1];j++)r.push(rnd()*Math.sqrt(3/LN[l]));m.push(r);}S.W.push(m);var z=[];for(var j=0;j<LN[l+1];j++)z.push(0.05);S.b.push(z);}S.hist=[];evalAll(S);fwd(S);}
 function fwdVec(S,x){var a=[x.slice()];for(var j=0;j<LN[0];j++)if(S.dead['0:'+j])a[0][j]=0;
  for(var l=0;l<3;l++){var nx=[];for(var j=0;j<LN[l+1];j++){var s=S.b[l][j];for(var i=0;i<LN[l];i++){if(!S.dead[l+':'+i])s+=S.W[l][i][j]*a[l][i];}nx.push(l<2?act(s):s);}if(l<2)for(var j=0;j<nx.length;j++)if(S.dead[(l+1)+':'+j])nx[j]=0;a.push(nx);}
  var o=a[3],m=Math.max.apply(null,o),e=o.map(function(v){return Math.exp(v-m);}),z=e.reduce(function(p,q){return p+q;},0);return {a:a,p:e.map(function(v){return v/z;})};}
-function fwd(S){var r=fwdVec(S,inVec(S.img));S.a=r.a;S.p=r.p;}
+function fwd(S){var r=fwdVec(S,inVec(S.mode==='train'&&S.cur?S.cur.img:S.img));S.a=r.a;S.p=r.p;}
 function evalAll(S){var L=0,ok=0;TEST.forEach(function(s){var r=fwdVec(S,s.x);L-=Math.log(Math.max(1e-4,r.p[s.k]));if(r.p.indexOf(Math.max.apply(null,r.p))===s.k)ok++;});S.loss=L/TEST.length;S.acc=ok;}
 function trainOne(S,x,tg,lr){var r=fwdVec(S,x),a=r.a;var d3=[0,1,2].map(function(k){return tg[k]-r.p[k];});
  var d2=[];for(var j=0;j<LN[2];j++){var s=0;for(var k=0;k<3;k++)s+=S.W[2][j][k]*d3[k];d2.push(S.dead['2:'+j]?0:(a[2][j]>0?s:0.1*s));}
@@ -70,60 +70,78 @@ function trainOne(S,x,tg,lr){var r=fwdVec(S,x),a=r.a;var d3=[0,1,2].map(function
  for(var i=0;i<LN[2];i++)for(var k=0;k<3;k++)S.W[2][i][k]+=lr*a[2][i]*d3[k];
  for(var i=0;i<LN[1];i++)for(var k=0;k<LN[2];k++)S.W[1][i][k]+=lr*a[1][i]*d2[k];
  for(var i=0;i<LN[0];i++)for(var k=0;k<LN[1];k++)S.W[0][i][k]+=lr*a[0][i]*d1[k];
- for(var k=0;k<3;k++)S.b[2][k]+=lr*d3[k];for(var k=0;k<LN[2];k++)S.b[1][k]+=lr*d2[k];for(var k=0;k<LN[1];k++)S.b[0][k]+=lr*d1[k];}
-function initSim(){var S={inp:0,lr:4,dead:{},img:toGrid(IMGS.CAT),hist:[],epoch:0,edited:false};resetW(S);return S;}
+ for(var k=0;k<3;k++)S.b[2][k]+=lr*d3[k];for(var k=0;k<LN[2];k++)S.b[1][k]+=lr*d2[k];for(var k=0;k<LN[1];k++)S.b[0][k]+=lr*d1[k];return [d1,d2,d3];}
+function initSim(){var S={inp:0,lr:4,dead:{},img:toGrid(IMGS.CAT),hist:[],edited:false,mode:'train',speed:0,f:0,seen:0,queue:[],cur:null};resetW(S);nextSample(S);return S;}
+// training goes one image at a time, in rounds of 8: two fresh copies of each animal + two "none of these" scribbles, shuffled
+function nextSample(S){if(!S.queue.length){var B=[0,1,2,-1,0,1,2,-1];for(var i=B.length-1;i>0;i--){var j=Math.random()*(i+1)|0,tmp=B[i];B[i]=B[j];B[j]=tmp;}S.queue=B;}
+ var k=S.queue.shift();S.cur={img:k<0?junk(Math.random):aug(BASE[k],Math.random),k:k};S.tg=target(k);S.num=S.seen+1;S.dl=null;fwd(S);}
+// one backprop update on the current image; the test set is re-scored after every 8 images
+function learn(S){var lr=S.lr*0.02;S.dl=trainOne(S,inVec(S.cur.img),S.tg,lr);
+ S.W.forEach(function(m){m.forEach(function(r){for(var j=0;j<r.length;j++)r[j]*=1-lr*WD/8;});});
+ if(S.lr>=9){var amp=(S.lr-8)*0.9/Math.sqrt(8);for(var l=0;l<3;l++)for(var i=0;i<LN[l];i++)for(var j=0;j<LN[l+1];j++)S.W[l][i][j]+=rnd()*amp*(l===2?1:0.5);}
+ clampW(S);S.seen++;if(S.seen%8===0){evalAll(S);S.hist.push(S.loss);if(S.hist.length>40)S.hist.shift();}}
+function toTest(S,img){if(S.mode==='train'){S.mode='test';S.img=img||(S.cur?S.cur.img.map(function(r){return r.slice();}):S.img);}}
 function cl(r){for(var j=0;j<r.length;j++)r[j]=r[j]===r[j]?Math.max(-4,Math.min(4,r[j])):0;}
 function clampW(S){S.W.forEach(function(m){m.forEach(cl);});S.b.forEach(cl);}
-// one minibatch every 0.3 s: two fresh variants of each animal + two scribbles, shuffled
-function step(S,t){if(t%3!==2)return;var lr=S.lr*0.02,B=[];
- for(var r=0;r<2;r++){for(var k=0;k<3;k++)B.push([aug(BASE[k],Math.random),k]);B.push([junk(Math.random),-1]);}
- for(var i=B.length-1;i>0;i--){var j=Math.random()*(i+1)|0,tmp=B[i];B[i]=B[j];B[j]=tmp;}
- B.forEach(function(s){trainOne(S,inVec(s[0]),target(s[1]),lr);clampW(S);});
- S.W.forEach(function(m){m.forEach(function(r){for(var j=0;j<r.length;j++)r[j]*=1-lr*WD;});});
- if(S.lr>=9){var amp=(S.lr-8)*0.9;for(var l=0;l<3;l++)for(var i=0;i<LN[l];i++)for(var j=0;j<LN[l+1];j++)S.W[l][i][j]+=rnd()*amp*(l===2?1:0.5);}
- clampW(S);evalAll(S);fwd(S);S.epoch++;S.hist.push(S.loss);if(S.hist.length>40)S.hist.shift();}
-function draw(c,t,S){bg(c);if(!S.a)fwd(S);var ph=t%20,k=Math.min(3,Math.floor(ph/5)),q=(t>>1)%(G*G),qc=q%G,qr=Math.floor(q/G),bs=N/G*PS,x0=pool(S.img);
+// SLOW: one image every 1.2 s (forward pass ticks 0-5, weight update at 6, error flows back 6-11). FAST: 10/s. TURBO: 100/s
+function step(S,t){if(S.mode!=='train')return;
+ if(!S.speed){S.f=(S.f+1)%12;if(S.f===0||!S.cur)nextSample(S);if(S.f===6)learn(S);return;}
+ for(var i=0;i<S.speed;i++){nextSample(S);learn(S);}}
+function draw(c,t,S){bg(c);var tr=S.mode==='train'&&!!S.cur,img=tr?S.cur.img:S.img;if(!S.a)fwd(S);
+ var slow=tr&&!S.speed,f=S.f,kf,kb=-1,fr,q=(t>>1)%(G*G),qc=q%G,qr=Math.floor(q/G),bs=N/G*PS,x0=pool(img);
+ if(slow){kf=f<6?Math.floor(f/2):3;if(f>=6&&S.dl)kb=2-Math.floor((f-6)/2);fr=((f%2)+0.5)/2;}else{var ph=t%20;kf=Math.min(3,Math.floor(ph/5));fr=(ph%5)/5;}
  txt(c,'16x16 > '+G+'x'+G+' POOL > 6 > 6 > 3',4,4,INK);
  // image, with the block being pooled marked
  box(c,IX-2,IY-2,N*PS+4,N*PS+4,INK,PAPER);
- for(var y=0;y<N;y++)for(var x=0;x<N;x++)if(S.img[y][x])px(c,IX+x*PS,IY+y*PS,PS,PS,INK);
+ for(var y=0;y<N;y++)for(var x=0;x<N;x++)if(img[y][x])px(c,IX+x*PS,IY+y*PS,PS,PS,INK);
  var bx=IX+qc*bs,by=IY+qr*bs;box(c,bx-2,by-2,bs+4,bs+4,RED);
- txt(c,'INPUT',4,34,MID);txt(c,S.edited?'EDITED':CLS[S.inp],4,114,S.edited?RED:INK);
- txt(c,'P'+(q+1)+' '+(x0[q]*100|0)+'%',4,126,RED);txt(c,'DRAG TO',4,140,MID);txt(c,'DRAW',4,150,MID);
+ if(tr){txt(c,'TRAIN #'+S.num,4,34,MID);txt(c,S.cur.k<0?'NONE':CLS[S.cur.k],4,114,S.cur.k<0?MID:INK);}
+ else{txt(c,'TEST',4,34,RED);txt(c,S.edited?'DRAWING':CLS[S.inp],4,114,S.edited?RED:INK);}
+ txt(c,'P'+(q+1)+' '+(x0[q]*100|0)+'%',4,126,RED);txt(c,tr?'DRAW TO':'DRAG TO',4,140,MID);txt(c,tr?'TEST':'DRAW',4,150,MID);
  // pooled grid: what the net actually sees (a dead input shows as a red pair of dots)
  txt(c,'POOL',GX,GY-12,MID);box(c,GX-2,GY-2,G*GC+4,G*GC+4,INK,PAPER);
  for(var i=0;i<G*G;i++){var cx=GX+(i%G)*GC,cy=GY+Math.floor(i/G)*GC,v=x0[i],col=i===q?RED:INK;
   if(S.dead['0:'+i]){px(c,cx,cy,2,2,RED);px(c,cx+GC-2,cy+GC-2,2,2,RED);}
   else if(v>0.6)px(c,cx,cy,GC,GC,col);else if(v>0.3)dither(c,cx,cy,GC,GC,col);else if(v>0.1)px(c,cx+1,cy+1,2,2,MID);}
  var gy=GY+qr*GC+GC/2;H_7(c,bx+bs,IX+N*PS+2,by+bs/2,RED);dline(c,IX+N*PS+2,by+bs/2,GX-4,gy,RED,1);box(c,GX+qc*GC-2,GY+qr*GC-2,GC+4,GC+4,RED);
- // edges + pulses (from the pool, only the highlighted cell's six weights)
+ // edges; forward pulses (ink/red by sign), then during backprop red error pulses running the other way
  for(var l=0;l<3;l++)for(var i=0;i<LN[l];i++){if(l===0&&i!==q)continue;for(var j=0;j<LN[l+1];j++){if(S.dead[l+':'+i]||S.dead[(l+1)+':'+j])continue;
   var w=S.W[l][i][j],ax=l?LX[l]+7:GX+G*GC+2,ay=l?nodeY(l,i):gy,bx2=LX[l+1]-7,by2=nodeY(l+1,j);
   if(Math.abs(w)>(l?0.4:0.2))dline(c,ax,ay,bx2,by2,w>0?L1C:PINK,w>0?1:2);
-  if(l===k){var s=Math.abs(w*S.a[l][i]);if(s>0.15){var f=(ph%5)/5,z=s>0.8?5:3;px(c,ax+(bx2-ax)*f-z/2,ay+(by2-ay)*f-z/2,z,z,w>0?INK:RED);}}}}
- for(var l=1;l<4;l++){var mx=Math.max.apply(null,S.a[l].map(Math.abs))||1;for(var i=0;i<LN[l];i++){var x=LX[l],y=nodeY(l,i),v=Math.abs(S.a[l][i])/mx,d=S.dead[l+':'+i];box(c,x-7,y-7,14,14,INK,PAPER);
-  if(d){line(c,x-4,y-4,x+3,y+3,RED);line(c,x-4,y+3,x+3,y-4,RED);}else if(v>0.66)px(c,x-4,y-4,8,8,l<=k?RED:INK);else if(v>0.2)dither(c,x-4,y-4,8,8,l<=k?RED:INK);}}
- var best=S.p.indexOf(Math.max.apply(null,S.p)),cf=S.p[best];
- for(var j=0;j<3;j++){var y=nodeY(3,j);txt(c,CLS[j],246,y-12,j===best?RED:INK);bar(c,246,y-2,70,10,S.p[j],j===best?RED:INK);}
+  if(l===kf&&kb<0){var s=Math.abs(w*S.a[l][i]);if(s>0.15){var z=s>0.8?5:3;px(c,ax+(bx2-ax)*fr-z/2,ay+(by2-ay)*fr-z/2,z,z,w>0?INK:RED);}}
+  if(l===kb){var g=Math.abs(S.dl[l][j]*S.a[l][i]);if(g>0.03){var z=g>0.3?5:3;px(c,bx2+(ax-bx2)*fr-z/2,by2+(ay-by2)*fr-z/2,z,z,RED);}}}}
+ for(var l=1;l<4;l++){var mx=Math.max.apply(null,S.a[l].map(Math.abs))||1;for(var i=0;i<LN[l];i++){var x=LX[l],y=nodeY(l,i),v=Math.abs(S.a[l][i])/mx,d=S.dead[l+':'+i],on=l<=kf;box(c,x-7,y-7,14,14,kb>=0&&l===kb+1?RED:INK,PAPER);
+  if(d){line(c,x-4,y-4,x+3,y+3,RED);line(c,x-4,y+3,x+3,y-4,RED);}else if(!on&&slow)continue;else if(v>0.66)px(c,x-4,y-4,8,8,on?RED:INK);else if(v>0.2)dither(c,x-4,y-4,8,8,on?RED:INK);}}
+ var best=S.p.indexOf(Math.max.apply(null,S.p)),cf=S.p[best],shown=!slow||f>=5;
+ for(var j=0;j<3;j++){var y=nodeY(3,j);txt(c,CLS[j],246,y-12,shown&&j===best?RED:INK);bar(c,246,y-2,70,10,shown?S.p[j]:0,j===best?RED:INK);
+  if(tr){var tx=249+S.tg[j]*64;px(c,tx-1,y-5,2,16,RED);}}
  txt(c,'HIDDEN',138,22,MID);txt(c,'SOFTMAX',246,22,MID);
  box(c,52,164,94,32,INK,PAPER);for(var i=0;i<S.hist.length;i++){var h=Math.max(2,Math.min(24,S.hist[i]*12));px(c,56+i*2,192-h,2,h,i===S.hist.length-1?RED:INK);}
- txt(c,'SEES '+CLS[best]+(cf<0.55?'?':'')+' '+(cf*100|0)+'%',154,166,RED);txt(c,'STEP '+Math.min(S.epoch,9999)+' TEST '+S.acc+'/'+TEST.length,154,177,INK);txt(c,'LOSS '+S.loss.toFixed(3),154,188,S.lr>=9?RED:INK);}
+ if(tr){var k=S.cur.k,ok=k<0?cf<0.5:best===k;txt(c,'TARGET '+(k<0?'NONE':CLS[k])+(shown?(ok?' OK':' MISS'):''),154,166,RED);}
+ else txt(c,'SEES '+CLS[best]+(cf<0.55?'?':'')+' '+(cf*100|0)+'%',154,166,RED);
+ var sn=S.seen>=10000?(S.seen/1000|0)+'K':S.seen;
+ txt(c,'SEEN '+sn+' TEST '+S.acc+'/'+TEST.length,154,177,INK);
+ txt(c,'LOSS '+S.loss.toFixed(2)+' '+(tr?(slow?(f<6?'FORWARD':'BACKPROP'):'TRAINING'):'PAUSED'),154,188,S.lr>=9?RED:INK);}
 function cell(x,y){if(x>=IX&&x<IX+N*PS&&y>=IY&&y<IY+N*PS)return [Math.floor((x-IX)/PS),Math.floor((y-IY)/PS)];return null;}
-function onDrag(S,x,y,first){var g=cell(x,y);if(!g)return false;if(first)S.paint=S.img[g[1]][g[0]]?0:1;if(S.img[g[1]][g[0]]===S.paint)return false;S.img[g[1]][g[0]]=S.paint;S.edited=true;fwd(S);return true;}
-function onCanvas(S,x,y){var g=cell(x,y);if(g){S.img[g[1]][g[0]]^=1;S.edited=true;fwd(S);return true;}
+// drawing on the image pauses training and tests the net on what you draw (starting from the image on screen)
+function onDrag(S,x,y,first){var g=cell(x,y);if(!g)return false;toTest(S);if(first)S.paint=S.img[g[1]][g[0]]?0:1;if(S.img[g[1]][g[0]]===S.paint)return false;S.img[g[1]][g[0]]=S.paint;S.edited=true;fwd(S);return true;}
+function onCanvas(S,x,y){var g=cell(x,y);if(g){toTest(S);S.img[g[1]][g[0]]^=1;S.edited=true;fwd(S);return true;}
  if(x>=GX&&x<GX+G*GC&&y>=GY&&y<GY+G*GC){var key='0:'+(((y-GY)/GC|0)*G+((x-GX)/GC|0));S.dead[key]=!S.dead[key];fwd(S);evalAll(S);return true;}
  for(var l=1;l<3;l++)for(var i=0;i<LN[l];i++){if(Math.abs(x-LX[l])<=9&&Math.abs(y-nodeY(l,i))<=9){var key=l+':'+i;S.dead[key]=!S.dead[key];fwd(S);evalAll(S);return true;}}return false;}
-function extras(S,self){var nd=Object.keys(S.dead).filter(function(k){return S.dead[k];}).length;return {
- classes:CLS.map(function(n,i){return {label:n,pick:function(){S.inp=i;S.img=toGrid(IMGS[n]);S.edited=false;fwd(S);self.bump();},bg:i===S.inp&&!S.edited?'#111111':'#ffffff',fg:i===S.inp&&!S.edited?'#ffffff':'#111111'};}),
- clear:function(){S.img=blank();S.edited=true;fwd(S);self.bump();},
- noise:function(){for(var n=0;n<24;n++){var y=Math.random()*N|0,x=Math.random()*N|0;S.img[y][x]^=1;}S.edited=true;fwd(S);self.bump();},
+function extras(S,self){var nd=Object.keys(S.dead).filter(function(k){return S.dead[k];}).length,te=S.mode==='test';return {
+ classes:CLS.map(function(n,i){return {label:n,pick:function(){toTest(S);S.inp=i;S.img=toGrid(IMGS[n]);S.edited=false;fwd(S);self.bump();},bg:te&&i===S.inp&&!S.edited?'#111111':'#ffffff',fg:te&&i===S.inp&&!S.edited?'#ffffff':'#111111'};}),
+ clear:function(){toTest(S);S.img=blank();S.edited=true;fwd(S);self.bump();},
+ noise:function(){toTest(S);for(var n=0;n<24;n++){var y=Math.random()*N|0,x=Math.random()*N|0;S.img[y][x]^=1;}S.edited=true;fwd(S);self.bump();},
+ train:function(){if(S.mode!=='train'){S.mode='train';S.f=11;nextSample(S);}self.bump();},
+ speed:S.speed,setSpeed:function(e){S.speed=+e.target.value;if(!S.speed)S.f=11;self.bump();},
  lr:S.lr,setLr:function(e){S.lr=+e.target.value;self.bump();},lrLabel:(S.lr*0.02).toFixed(2)+(S.lr>=9?' — UNSTABLE':''),
  dropout:function(){S.dead={};for(var l=0;l<3;l++)for(var i=0;i<LN[l];i++)if(Math.random()<0.25)S.dead[l+':'+i]=true;fwd(S);evalAll(S);self.bump();},
- reset:function(){S.dead={};resetW(S);self.bump();},dropped:nd};}
+ reset:function(){S.dead={};resetW(S);if(S.mode==='train'){S.f=11;nextSample(S);}self.bump();},dropped:nd};}
 
-function controls(S,self){var e=extras(S,self);return [[{k:'label',t:'SAMPLE'}].concat(e.classes.map(function(c,i){return {k:'btn',t:c.label,on:c.pick,act:i===S.inp&&!S.edited};})).concat([{k:'btn',t:'+ NOISE',on:e.noise},{k:'btn',t:'CLEAR',on:e.clear}]),
- [{k:'range',t:'LEARN RATE',min:1,max:10,step:1,v:e.lr,on:e.setLr,out:e.lrLabel},{k:'btn',t:'DROPOUT 25%',on:e.dropout},{k:'btn',t:'RESET',on:e.reset}]];}
-var hint='It trains on shifted, resized and noisy copies of the three animals, plus scribbles labelled none-of-these, and is scored on 24 test copies it never trains on. It never trains on your drawing either: CLEAR and draw one, and anything unlike what it has seen gets an unsure guess. Click a neuron or pool cell to knock it out.';
+function controls(S,self){var e=extras(S,self);return [[{k:'btn',t:'TRAIN',on:e.train,act:S.mode==='train'},{k:'select',t:'SPEED',v:e.speed,opts:[{v:0,t:'SLOW'},{v:1,t:'FAST'},{v:10,t:'TURBO'}],on:e.setSpeed},{k:'btn',t:'DROPOUT 25%',on:e.dropout},{k:'btn',t:'RESET',on:e.reset}],
+ [{k:'label',t:'TEST ON'}].concat(e.classes.map(function(c,i){return {k:'btn',t:c.label,on:c.pick,act:S.mode==='test'&&i===S.inp&&!S.edited};})).concat([{k:'btn',t:'+ NOISE',on:e.noise},{k:'btn',t:'CLEAR',on:e.clear}]),
+ [{k:'range',t:'LEARN RATE',min:1,max:10,step:1,v:e.lr,on:e.setLr,out:e.lrLabel}]];}
+var hint='It trains one image at a time: a shifted, resized, noisy copy of an animal (or a scribble labelled NONE) goes forward through the net, the red ticks mark the target, and the error flows back to update the weights. SLOW shows every pass; FAST and TURBO learn quicker. Pick an animal, CLEAR or draw on the image to pause training and test it on something it never trains on. Click a neuron or pool cell to knock it out.';
 return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, onHover: typeof onHover === 'function' ? onHover : null, onDrag: typeof onDrag === 'function' ? onDrag : null, controls: controls, hint: hint, H: typeof CH === 'function' ? CH : function () { return 200; } };
 })();
 SIMS[6] = (function () {
