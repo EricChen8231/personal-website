@@ -18,6 +18,7 @@ type Sim = {
   draw: (c: CanvasRenderingContext2D, t: number, S: Record<string, unknown>) => void;
   onCanvas: (S: Record<string, unknown>, x: number, y: number) => boolean;
   onHover: ((S: Record<string, unknown>, x: number | null, y: number | null) => boolean) | null;
+  onDrag: ((S: Record<string, unknown>, x: number, y: number, first: boolean) => boolean) | null;
   controls: (S: Record<string, unknown>, self: { bump: () => void }) => Ctrl[][];
   hint: string;
   H: (S: Record<string, unknown>) => number;
@@ -43,6 +44,7 @@ export default function SimPanel({ layer }: { layer: number }) {
   const [, bump] = useReducer((n: number) => n + 1, 0);
   const [playing, setPlaying] = useState(true);
   const playingRef = useRef(true);
+  const drag = useRef({ down: false, first: true, painted: 0 });
   playingRef.current = playing;
 
   useEffect(() => {
@@ -89,17 +91,29 @@ export default function SimPanel({ layer }: { layer: number }) {
   const H = sim.H(S);
 
   const onCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    // A drag that already painted should not also toggle the pixel under the cursor.
+    if (drag.current.painted > 0) { drag.current.painted = 0; return; }
     const r = e.currentTarget.getBoundingClientRect();
     if (sim.onCanvas(S, (e.clientX - r.left) * 320 / r.width, (e.clientY - r.top) * sim.H(S) / r.height)) self.bump();
   };
 
+  const onCanvasDown = () => { drag.current = { down: true, first: true, painted: 0 }; };
+  const onCanvasUp = () => { drag.current.down = false; };
   const onCanvasMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    if (!sim.onHover) return;
     const r = e.currentTarget.getBoundingClientRect();
+    if (sim.onDrag && drag.current.down && (e.buttons & 1)) {
+      const first = drag.current.first; drag.current.first = false;
+      if (sim.onDrag(S, (e.clientX - r.left) * 320 / r.width, (e.clientY - r.top) * sim.H(S) / r.height, first)) {
+        drag.current.painted++; self.bump();
+      }
+      return;
+    }
+    if (!sim.onHover) return;
     if (sim.onHover(S, (e.clientX - r.left) * 320 / r.width, (e.clientY - r.top) * sim.H(S) / r.height))
       (wrapRef.current as (HTMLDivElement & { __redraw?: () => void }) | null)?.__redraw?.();
   };
   const onCanvasLeave = () => {
+    drag.current.down = false;
     if (sim.onHover && sim.onHover(S, null, null))
       (wrapRef.current as (HTMLDivElement & { __redraw?: () => void }) | null)?.__redraw?.();
   };
@@ -117,6 +131,7 @@ export default function SimPanel({ layer }: { layer: number }) {
         <canvas ref={canvasRef} width={320} height={H} onClick={onCanvasClick}
           style={{ aspectRatio: `320 / ${H}` }}
           onMouseMove={onCanvasMove} onMouseLeave={onCanvasLeave}
+          onMouseDown={onCanvasDown} onMouseUp={onCanvasUp}
           role="img" aria-label={`${TITLES[layer]} simulation`} />
       </div>
       <div className="sim-controls">
