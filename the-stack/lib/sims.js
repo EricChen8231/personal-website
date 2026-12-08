@@ -494,3 +494,89 @@ function controls(S,self){var e=extras(S,self);return [[{k:'range',t:'VGS',min:0
 var hint='Raise Vgs past 0.45 V to form the channel; raise Vds past Vgs−Vth to pinch it off.';
 return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, onHover: typeof onHover === 'function' ? onHover : null, onDrag: typeof onDrag === 'function' ? onDrag : null, controls: controls, hint: hint, H: typeof CH === 'function' ? CH : function () { return 200; } };
 })();
+SIMS[0] = (function () {
+// Quest map: jobs and school, from USC to Intel full-time. Each stop is cleared, in progress or upcoming by today's date,
+// and the hero stands where today falls on the road. Click a stop to read it; PREV / NEXT walk the road.
+function CH(){return 258;}
+function ym(y,m){return y*12+m-1;}
+var STOPS=[
+ {n:'USC VITERBI',sign:'USC',ic:'uni',x:40,y:46,s:ym(2022,8),e:ym(2027,6),when:'LOS ANGELES',role:'B.S. CECS, M.S. ECE (PDP)',d:'Computer engineering at USC, plus an M.S. in ECE through the Progressive Degree Program. The road starts here.',loot:'C++, VERILOG, VLSI'},
+ {n:'MUJI USA',sign:'MUJI',ic:'shop',x:160,y:46,s:ym(2025,6),e:ym(2025,8),when:'2025',role:'TECHNOLOGY INTERN, NYC',d:'REST APIs syncing online orders with the warehouse system. Cut p95 order-sync latency by 42%.',loot:'PYTHON, POSTGRESQL, APIS'},
+ {n:'CONTRACT WORK',sign:'CONTRACT',ic:'rack',x:280,y:46,s:ym(2025,12),e:ym(2026,6),when:'DEC 2025 - JUN 2026',role:'AI ENGINEER FELLOW',d:'Handshake AI and Mercor: fine-tuned LLMs for code generation and evaluated LLM-written CUDA kernels.',loot:'PYTORCH, CUDA, LLM EVALS'},
+ {n:'INTEL DEV TOOLS',sign:'INTEL',ic:'wafer',x:280,y:104,s:ym(2026,6),e:ym(2026,8),when:'JUN - AUG 2026',role:'SWE INTERN, SANTA CLARA',d:'Interconnect Modeling team (PEX, EMIR): turned netlists into graph features for ML models.',loot:'EDA, QUANTUS, STARRC'},
+ {n:'INTEL CPU PD',sign:'CPU PD',ic:'cpu',x:160,y:104,s:ym(2027,1),e:ym(2027,5),when:'JAN - MAY 2027',role:'PHYSICAL DESIGN INTERN',d:'Next stop on the stack: taking a CPU from netlist to layout, next to the design-automation team.',loot:'???'},
+ {n:'GRADUATION',sign:'GRAD',ic:'cap',x:40,y:104,s:ym(2027,6),e:ym(2027,6),when:'2027',role:'USC VITERBI',d:'B.S. in CECS and M.S. in ECE, finished together through the Progressive Degree Program.',loot:'TWO DEGREES'},
+ {n:'INTEL FULL-TIME',sign:'INTEL FT',ic:'castle',x:260,y:152,s:ym(2027,7),e:0,when:'2027',role:'DESIGN AUTOMATION+DEVOPS',d:'Building design-automation and DevOps tooling for silicon teams. New Game+ unlocked.',loot:'???'}];
+var MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+// the road: every stop in order, plus the corner where it turns down to the last row
+var ROAD=(function(){var p=[];STOPS.forEach(function(s,i){p.push([s.x,s.y]);if(i===5)p.push([40,152]);});return p;})();
+var CUM=(function(){var d=[0];for(var i=1;i<ROAD.length;i++)d.push(d[i-1]+Math.abs(ROAD[i][0]-ROAD[i-1][0])+Math.abs(ROAD[i][1]-ROAD[i-1][1]));return d;})();
+var SD=STOPS.map(function(s){for(var i=0;i<ROAD.length;i++)if(ROAD[i][0]===s.x&&ROAD[i][1]===s.y)return CUM[i];return 0;});
+function at(d){d=Math.max(0,Math.min(CUM[CUM.length-1],d));for(var i=1;i<ROAD.length;i++)if(d<=CUM[i]){var f=(d-CUM[i-1])/((CUM[i]-CUM[i-1])||1);return [ROAD[i-1][0]+(ROAD[i][0]-ROAD[i-1][0])*f,ROAD[i-1][1]+(ROAD[i][1]-ROAD[i-1][1])*f];}return ROAD[ROAD.length-1];}
+function nowM(){var d=new Date();return d.getFullYear()*12+d.getMonth()+(d.getDate()-1)/31;}
+function status(s,m){return m<s.s?2:(s.e&&m>s.e+1)?0:1;} // 0 cleared, 1 in progress, 2 upcoming
+// where today sits on the road: between the last stop started and the next, by date
+function homeD(m){var i=0;while(i+1<STOPS.length&&STOPS[i+1].s<=m)i++;if(i+1>=STOPS.length)return SD[i];var f=Math.max(0,Math.min(1,(m-STOPS[i].s)/(STOPS[i+1].s-STOPS[i].s)));return SD[i]+14+f*(SD[i+1]-SD[i]-28);}
+function curStop(m){var i=0;while(i+1<STOPS.length&&STOPS[i+1].s<=m)i++;return i;}
+function initSim(){var m=nowM(),h=homeD(m);return {m:m,home:h,pos:h,goal:h,sel:curStop(m),hov:-1,walk:0};}
+function step(S,t){S.m=nowM();S.home=homeD(S.m);var d=S.goal-S.pos;if(Math.abs(d)>0.5){S.pos+=Math.sign(d)*Math.min(Math.abs(d),8);S.walk++;}else{S.pos=S.goal;S.walk=0;}}
+function wrap(s,n){var w=s.split(' '),L=[],l='';w.forEach(function(x){if((l+' '+x).trim().length>n){L.push(l);l=x;}else l=(l+' '+x).trim();});if(l)L.push(l);return L;}
+function tree(c,x,y){px(c,x-1,y-6,2,2,MID);px(c,x-3,y-4,6,2,MID);px(c,x-4,y-2,8,2,MID);px(c,x-1,y,2,3,INK);}
+function icon(c,k,x,y,col,acc,t){
+ if(k==='uni'){px(c,x-2,y-12,5,8,col);px(c,x-1,y-14,3,2,col);px(c,x,y-16,1,2,col);px(c,x-1,y-10,1,2,PAPER);px(c,x+1,y-10,1,2,PAPER);
+  px(c,x-9,y-4,19,10,col);for(var i=0;i<4;i++){var wx=i<2?x-7+i*4:x+2+(i-2)*4;px(c,wx,y-2,2,3,PAPER);px(c,wx,y-3,2,1,col);}px(c,x-1,y+1,3,5,PAPER);px(c,x-10,y+6,21,2,col);}
+ else if(k==='shop'){px(c,x-9,y-9,19,2,col);for(var i=0;i<5;i++)px(c,x-8+i*4,y-7,3,4,i===2?acc:col);box(c,x-8,y-3,17,10,col,PAPER);dither(c,x-6,y-1,6,4,col);px(c,x+2,y-1,4,8,col);px(c,x+4,y+2,1,1,PAPER);}
+ else if(k==='rack'){box(c,x-6,y-10,12,19,col,PAPER);for(var i=0;i<4;i++){px(c,x-4,y-7+i*4,5,2,col);px(c,x+2,y-7+i*4,2,2,(((t>>1)+i*3)%4)?col:acc);}px(c,x-6,y+9,2,2,col);px(c,x+4,y+9,2,2,col);}
+ else if(k==='gpu'){px(c,x-10,y-5,20,10,col);for(var f=0;f<2;f++){var fx=x-7+f*9;px(c,fx,y-3,6,6,PAPER);var r=(t>>1)%2;px(c,fx+1+r*2,y-2,2,4,col);px(c,fx+1,y-1+r,4,2,col);}for(var i=0;i<6;i++)px(c,x-7+i*2,y+5,1,3,col);px(c,x+10,y-5,2,4,acc);}
+ else if(k==='router'){box(c,x-9,y-2,18,9,col,PAPER);for(var i=0;i<4;i++)px(c,x-6+i*3,y+1,2,2,(((t>>1)+i)%3)?col:acc);px(c,x+5,y+1,2,2,col);px(c,x-6,y-10,1,8,col);px(c,x+5,y-10,1,8,col);px(c,x-8,y-12,2,1,acc);px(c,x-5,y-12,2,1,acc);px(c,x+3,y-12,2,1,acc);px(c,x+6,y-12,2,1,acc);}
+ else if(k==='wafer'){for(var dy=-8;dy<=8;dy++){var w=Math.floor(Math.sqrt(72-dy*dy));if(dy===8)continue;px(c,x-w,y+dy,w*2,1,col);}for(var g=-6;g<=6;g+=4){px(c,x+g,y-7,1,14,PAPER);px(c,x-7,y+g,14,1,PAPER);}px(c,x-2,y+7,4,1,PAPER);px(c,x-1,y-1,2,2,acc);}
+ else if(k==='layout'){box(c,x-9,y-9,18,18,col,PAPER);px(c,x-6,y-6,12,3,col);px(c,x-6,y+3,12,3,col);px(c,x-4,y-8,2,16,acc);px(c,x+2,y-8,2,16,acc);px(c,x-1,y-2,2,4,col);}
+ else if(k==='cpu'){for(var i=0;i<4;i++){px(c,x-5+i*3,y-10,1,3,col);px(c,x-5+i*3,y+7,1,3,col);px(c,x-10,y-5+i*3,3,1,col);px(c,x+7,y-5+i*3,3,1,col);}box(c,x-7,y-7,14,14,col,PAPER);px(c,x-4,y-4,3,3,col);px(c,x+1,y-4,3,3,col);px(c,x-4,y+1,3,3,col);px(c,x+1,y+1,3,3,acc);}
+ else if(k==='cap'){px(c,x-9,y-7,18,2,col);px(c,x-6,y-9,12,2,col);px(c,x-4,y-5,8,4,col);px(c,x+7,y-6,1,6,acc);px(c,x+6,y,3,2,acc);px(c,x-8,y+3,13,4,col);px(c,x-8,y+3,2,4,PAPER);px(c,x-7,y+4,1,2,col);px(c,x-2,y+3,2,4,acc);}
+ else if(k==='castle'){px(c,x-11,y-5,22,12,col);for(var i=0;i<4;i++)px(c,x-11+i*6,y-8,4,3,col);px(c,x-11,y-12,6,7,col);px(c,x+5,y-12,6,7,col);px(c,x-2,y+1,4,6,PAPER);px(c,x-1,y-19,1,14,col);px(c,x,y-19,6,4,acc);}}
+// a signpost with the stop's name
+function sign(c,s,x,y,col){var w=s.length*8+6,lx=Math.max(1,Math.min(319-w,x-w/2));px(c,lx,y,w,11,PAPER);px(c,lx,y,w,1,col);px(c,lx,y+10,w,1,col);px(c,lx,y,1,11,col);px(c,lx+w-1,y,1,11,col);txt(c,s,lx+3,y+2,col);}
+function hero(c,x,y,f){px(c,x-2,y-14,4,4,INK);px(c,x-3,y-10,6,5,RED);px(c,x-3,y-5,2,f?3:4,INK);px(c,x+1,y-5,2,f?4:3,INK);}
+function draw(c,t,S){bg(c);var m=S.m,cs=curStop(m),hp=at(S.home);
+ txt(c,'WORLD MAP',4,4,INK);var mm=Math.floor(m);txt(c,MON[mm%12]+' '+Math.floor(mm/12),100,4,RED);
+ var done=STOPS.filter(function(s){return s.s<=m;}).length;txt(c,'QUEST '+done+'/'+STOPS.length,236,4,INK);
+ // scenery
+ [[12,84],[20,80],[100,82],[108,78],[218,82],[226,78],[304,84],[312,80],[304,134],[312,130],[212,136],[220,132],[296,172],[20,174],[100,174]].forEach(function(p){tree(c,p[0],p[1]);});
+ // a pond with moving ripples
+ px(c,92,128,44,12,SOFT);px(c,90,130,48,8,SOFT);for(var j=0;j<2;j++){var o=((t>>2)+j*3)%8;for(var x=94+o;x<132;x+=10)px(c,x,131+j*4,4,1,L1C);}
+ // the road: walked part solid, the rest dashed
+ var walked=S.home;for(var i=1;i<ROAD.length;i++){var a=ROAD[i-1],b=ROAD[i];
+  for(var d=CUM[i-1];d<CUM[i];d+=2){var p=at(d),on=d<=walked;if(on||Math.floor(d/2)%3!==2)px(c,p[0]-2,p[1]-2,4,4,on?INK:L1C);}}
+ // stops
+ STOPS.forEach(function(s,i){var st=status(s,m),col=st===2?MID:INK;if(st===1&&i===cs)col=RED;
+  px(c,s.x-12,s.y-12,24,24,PAPER);icon(c,s.ic,s.x,s.y,col,st===2?MID:RED,t);
+  if(i===S.sel&&(t>>2)%2===0)box(c,s.x-14,s.y-14,28,28,RED);
+  sign(c,s.sign,s.x,s.y+13,i===S.sel||i===S.hov?RED:st===2?MID:INK);});
+ // today: a red flag where the date falls; the hero walks the road
+ px(c,hp[0]+6,hp[1]-16,1,14,INK);px(c,hp[0]+7,hp[1]-16,5,3,RED);
+ var hpos=at(S.pos),moving=S.walk>0;hero(c,hpos[0],hpos[1]+1-(moving?0:((t>>3)%2)),moving&&(t>>1)%2);
+ if(!moving&&Math.abs(S.pos-S.home)<1){var tx=Math.max(2,Math.min(216,hpos[0]-51));box(c,tx,hpos[1]-31,102,14,INK,PAPER);txt(c,'YOU ARE HERE',tx+3,hpos[1]-28,RED);}
+ // dialog box
+ var it=STOPS[S.sel],st=status(it,m);
+ box(c,4,180,312,74,INK,PAPER);px(c,7,183,306,1,INK);px(c,7,250,306,1,INK);
+ txt(c,it.n,12,188,RED);txt(c,it.when,308-it.when.length*8,188,MID);
+ var stt=['CLEARED','ACTIVE','UPCOMING'][st];txt(c,it.role,12,200,INK);txt(c,stt,308-stt.length*8,200,st===1?RED:MID);
+ wrap(it.d,37).slice(0,3).forEach(function(l,j){txt(c,l,12,212+j*10,MID);});
+ txt(c,'LOOT',12,242,RED);txt(c,it.loot,52,242,INK);
+ if((t>>3)%2===0){px(c,302,242,6,2,RED);px(c,304,244,2,2,RED);}}
+function hit(x,y){for(var i=0;i<STOPS.length;i++)if(Math.abs(x-STOPS[i].x)<=12&&Math.abs(y-STOPS[i].y)<=12)return i;return -1;}
+function go(S,i){S.sel=Math.max(0,Math.min(STOPS.length-1,i));S.goal=SD[S.sel];}
+function onCanvas(S,x,y){var h=hit(x,y);if(h<0)return false;go(S,h);return true;}
+function onHover(S,x,y){var h=x===null?-1:hit(x,y);if(h===S.hov)return false;S.hov=h;return true;}
+function extras(S,self){return {
+ prev:function(){go(S,S.sel-1);self.bump();},
+ next:function(){go(S,S.sel+1);self.bump();},
+ here:function(){S.sel=curStop(S.m);S.goal=S.home;self.bump();},
+ opts:STOPS.map(function(s,i){return {v:i,t:s.n};}),
+ jump:function(e){go(S,+e.target.value);self.bump();},
+ sel:S.sel};}
+
+function controls(S,self){var e=extras(S,self);return [[{k:'btn',t:'< PREV',on:e.prev},{k:'btn',t:'NEXT >',on:e.next},{k:'btn',t:'YOU ARE HERE',on:e.here,act:Math.abs(S.goal-S.home)<1},{k:'select',t:'GO TO',v:e.sel,opts:e.opts,on:e.jump}]];}
+var hint='Click a stop to read it, or walk the road with PREV and NEXT. The red flag tracks the current date, so the hero moves along on its own as the months go by.';
+return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, onHover: typeof onHover === 'function' ? onHover : null, onDrag: typeof onDrag === 'function' ? onDrag : null, controls: controls, hint: hint, H: typeof CH === 'function' ? CH : function () { return 200; } };
+})();

@@ -25,6 +25,7 @@ type Sim = {
 };
 
 const TITLES: Record<number, string> = {
+  0: 'Walk the quest map',
   7: 'Training a tiny net',
   6: 'Routing around failures',
   5: 'Type an expression',
