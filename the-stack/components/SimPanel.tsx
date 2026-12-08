@@ -1,0 +1,136 @@
+'use client';
+
+import { useEffect, useReducer, useRef, useState } from 'react';
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore — plain-JS module shared with the design prototypes
+import { SIMS, setPalette } from '@/lib/sims';
+
+type Ctrl =
+  | { k: 'label'; t: string }
+  | { k: 'btn'; t: string; on: () => void; act?: boolean; danger?: boolean }
+  | { k: 'range'; t: string; min: number; max: number; step: number; v: number; on: (e: { target: { value: string } }) => void; out: string }
+  | { k: 'text'; t: string; v: string; on: (e: { target: { value: string } }) => void };
+
+type Sim = {
+  initSim: () => Record<string, unknown>;
+  step: (S: Record<string, unknown>, t: number) => void;
+  draw: (c: CanvasRenderingContext2D, t: number, S: Record<string, unknown>) => void;
+  onCanvas: (S: Record<string, unknown>, x: number, y: number) => boolean;
+  controls: (S: Record<string, unknown>, self: { bump: () => void }) => Ctrl[][];
+  hint: string;
+};
+
+const TITLES: Record<number, string> = {
+  7: 'Training a tiny net',
+  6: 'Routing around failures',
+  5: 'Type an expression',
+  4: 'Pipeline under pressure',
+  3: 'Drive the FSM',
+  2: 'Ripple vs lookahead',
+  1: 'Bias the MOSFET',
+};
+
+/** Interactive pixel simulation shown beside each layer card. */
+export default function SimPanel({ layer }: { layer: number }) {
+  const sim = (SIMS as Record<number, Sim>)[layer];
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const stateRef = useRef<Record<string, unknown> | null>(null);
+  if (!stateRef.current) stateRef.current = sim.initSim();
+  const [, bump] = useReducer((n: number) => n + 1, 0);
+  const [playing, setPlaying] = useState(true);
+  const playingRef = useRef(true);
+  playingRef.current = playing;
+
+  useEffect(() => {
+    const canvas = canvasRef.current, wrap = wrapRef.current;
+    if (!canvas || !wrap) return;
+    const ctx = canvas.getContext('2d')!;
+    ctx.imageSmoothingEnabled = false;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) setPlaying(false);
+    let visible = false, raf = 0, last = 0, t = 0, needsDraw = true;
+    const S = stateRef.current!;
+
+    const paint = () => {
+      const root = document.documentElement;
+      const font = getComputedStyle(root).getPropertyValue('--font-pixel').trim();
+      setPalette(root.classList.contains('dark'), font ? font : undefined);
+      sim.draw(ctx, t, S);
+    };
+    const loop = (ts: number) => {
+      raf = requestAnimationFrame(loop);
+      if (!visible || document.hidden) return;
+      if (playingRef.current && ts - last > 100) { last = ts; t++; sim.step(S, t); needsDraw = true; }
+      if (needsDraw || playingRef.current) { paint(); needsDraw = false; }
+    };
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; needsDraw = true; }, { rootMargin: '120px' });
+    io.observe(wrap);
+    // Redraw when the theme toggles, even while paused.
+    const mo = new MutationObserver(() => { needsDraw = true; });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    // Paused sims still repaint after any control change.
+    (wrap as HTMLDivElement & { __redraw?: () => void }).__redraw = () => { needsDraw = true; };
+    raf = requestAnimationFrame(loop);
+    return () => { cancelAnimationFrame(raf); io.disconnect(); mo.disconnect(); };
+  }, [sim]);
+
+  const S = stateRef.current!;
+  const self = {
+    bump: () => {
+      (wrapRef.current as (HTMLDivElement & { __redraw?: () => void }) | null)?.__redraw?.();
+      bump();
+    },
+  };
+  const rows = sim.controls(S, self);
+
+  const onCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    if (sim.onCanvas(S, (e.clientX - r.left) * 320 / r.width, (e.clientY - r.top) * 200 / r.height)) self.bump();
+  };
+
+  return (
+    <div className="sim" ref={wrapRef} data-sim={layer}>
+      <div className="sim-head">
+        <span className="sim-title">Play: {TITLES[layer]}</span>
+        <button type="button" className="sim-btn sim-pause" onClick={() => { setPlaying(p => !p); self.bump(); }}
+          aria-pressed={!playing}>
+          {playing ? '❚❚ PAUSE' : '▶ PLAY'}
+        </button>
+      </div>
+      <div className="sim-screen">
+        <canvas ref={canvasRef} width={320} height={200} onClick={onCanvasClick}
+          role="img" aria-label={`${TITLES[layer]} simulation`} />
+      </div>
+      <div className="sim-controls">
+        {rows.map((row, ri) => (
+          <div className="sim-row" key={ri}>
+            {row.map((c, ci) => {
+              if (c.k === 'label') return <span className="sim-label" key={ci}>{c.t}</span>;
+              if (c.k === 'btn') return (
+                <button type="button" key={ci} onClick={c.on} aria-pressed={c.act ? true : undefined}
+                  className={`sim-btn${c.act ? (c.danger ? ' danger' : ' on') : ''}`}>{c.t}</button>
+              );
+              if (c.k === 'range') return (
+                <label className="sim-range" key={ci}>
+                  <span className="sim-label">{c.t}</span>
+                  <input type="range" min={c.min} max={c.max} step={c.step} value={c.v}
+                    onChange={e => c.on({ target: { value: e.target.value } })} />
+                  <span className="sim-out">{c.out}</span>
+                </label>
+              );
+              return (
+                <label className="sim-text" key={ci}>
+                  <span className="sim-label">{c.t}</span>
+                  <input type="text" value={c.v} spellCheck={false}
+                    onChange={e => c.on({ target: { value: e.target.value } })} />
+                </label>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+      <p className="sim-hint">{sim.hint}</p>
+    </div>
+  );
+}
