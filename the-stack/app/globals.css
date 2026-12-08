@@ -213,7 +213,11 @@ html.dark .sim-screen { box-shadow: 6px 6px 0 var(--accent); }
 .sim-btn.on { background: var(--text); color: var(--bg); }
 .sim-btn.danger { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .sim-pause { background: var(--text); color: var(--bg); box-shadow: 3px 3px 0 var(--accent); }
-.sim-range, .sim-text { display: inline-flex; align-items: center; gap: 8px; }
+.sim-range, .sim-text, .sim-select { display: inline-flex; align-items: center; gap: 8px; }
+.sim-select select {
+  min-height: 40px; padding: 0 8px; border: 3px solid var(--border); border-radius: 0; cursor: pointer;
+  font-family: var(--font-pixel, monospace); font-size: 9px; background: var(--card); color: var(--text);
+}
 .sim-range input { width: 130px; accent-color: var(--accent); }
 .sim-out { font-family: var(--font-mono, monospace); font-size: 12px; color: var(--text); }
 .sim-text input {

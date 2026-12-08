@@ -59,4 +59,35 @@ test.describe('Interactive layer sims', () => {
     await sim.locator('input[type="range"]').first().fill('0.3');
     await expect(sim).toContainText('0.30 V');
   });
+
+  test('L2 switches between race and gate-level views', async ({ page }) => {
+    const sim = page.locator('[data-sim="2"]');
+    await sim.scrollIntoViewIfNeeded();
+    const ripple = sim.getByRole('button', { name: 'RIPPLE GATES' });
+    await ripple.click();
+    await expect(ripple).toHaveAttribute('aria-pressed', 'true');
+    const cla = sim.getByRole('button', { name: 'CLA GATES' });
+    await cla.click();
+    await expect(cla).toHaveAttribute('aria-pressed', 'true');
+    await expect(ripple).not.toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('L6 can send a packet between two chosen routers', async ({ page }) => {
+    const sim = page.locator('[data-sim="6"]');
+    await sim.scrollIntoViewIfNeeded();
+    await sim.locator('select').nth(0).selectOption({ label: 'R1' });
+    await sim.locator('select').nth(1).selectOption({ label: 'R7' });
+    await expect(sim.locator('select').nth(1)).toHaveValue('6');
+    await sim.getByRole('button', { name: 'SEND PACKET' }).click();
+  });
+
+  test('L7 sample buttons and noise respond', async ({ page }) => {
+    const sim = page.locator('[data-sim="7"]');
+    await sim.scrollIntoViewIfNeeded();
+    const bird = sim.getByRole('button', { name: 'BIRD' });
+    await bird.click();
+    await expect(bird).toHaveAttribute('aria-pressed', 'true');
+    await sim.getByRole('button', { name: '+ NOISE' }).click();
+    await expect(bird).not.toHaveAttribute('aria-pressed', 'true');
+  });
 });
