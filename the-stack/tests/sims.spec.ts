@@ -89,5 +89,8 @@ test.describe('Interactive layer sims', () => {
     await expect(bird).toHaveAttribute('aria-pressed', 'true');
     await sim.getByRole('button', { name: '+ NOISE' }).click();
     await expect(bird).not.toHaveAttribute('aria-pressed', 'true');
+    await bird.click();
+    await sim.getByRole('button', { name: 'CLEAR' }).click();
+    await expect(bird).not.toHaveAttribute('aria-pressed', 'true');
   });
 });
