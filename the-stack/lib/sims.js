@@ -25,16 +25,17 @@ function bar(c,x,y,w,h,f,col){box(c,x,y,w,h,INK,PAPER);px(c,x+3,y+3,Math.max(0,M
 
 export const SIMS = {};
 SIMS[7] = (function () {
-// 8x8 image -> 2x2 average pool (4 quadrant means) -> 4 -> 6 -> 6 -> 3 softmax
+// 16x16 image -> 2x2 average pool (4 quadrant means) -> 4 -> 6 -> 6 -> 3 softmax
 var LX=[84,136,188,236], LN=[4,6,6,3], CLS=['CAT','DOG','BIRD'];
 var IMGS={
- CAT:["X......X","XX....XX","XXXXXXXX","X.XXXX.X","XXXXXXXX","XX.XX.XX",".XXXXXX.","..XXXX.."],
- DOG:["..XXXX..",".XXXXXX.","XX.XX.XX","XXXXXXXX","XX.XX.XX","XX.XX.XX","X..XX..X","...XX..."],
- BIRD:["........",".....XX.","....XXXX","XXXXXXX.",".XXXXX..","..XXX...","...X....","........"]};
-var IX=4,IY=46,PS=7;var Q=4*PS;
+ CAT:["................","..X..........X..","..XX........XX..","..XXX......XXX..","..XXXXXXXXXXXX..",".XXXXXXXXXXXXXX.",".XX..XXXXXX..XX.",".XX..XXXXXX..XX.",".XXXXXXXXXXXXXX.",".XXXXXX..XXXXXX.","X.XXXXXXXXXXXX.X",".XXXX.XXXX.XXXX.","X.XXXX....XXXX.X","..XXXXXXXXXXXX..","...XXXXXXXXXX...","....XXXXXXXX...."],
+ DOG:["....XXXXXXXX....","..XXXXXXXXXXXX..",".XXXXXXXXXXXXXX.","XXX.XXXXXXXX.XXX","XXX.X..XX..X.XXX","XXX.X..XX..X.XXX","XXX.XXXXXXXX.XXX","XXX.XXXXXXXX.XXX","XXX.XXX..XXX.XXX","XX..XX....XX..XX","XX..XX.XX.XX..XX","X...XXXXXXXX...X",".....XXXXXX.....","......X..X......",".......XX.......","................"],
+ BIRD:["................","................","..........XXX...",".........XXXXX..",".........XX.XXXX","........XXXXXXX.","XXX....XXXXXX...",".XXXXXXXXXXXX...","..XXXXXXXXXXX...","...XXXXXXXXXX...","....XXXXXXXX....",".....XXXXXX.....",".......X..X.....",".......X..X.....","......XX.XX.....","................"]};
+var N=16;
+var IX=4,IY=44,PS=4;var Q=(N/2)*PS;
 function H_7(c,x1,x2,y,col){px(c,Math.min(x1,x2),y,Math.abs(x2-x1)+1,1,col);}
 function toGrid(rows){return rows.map(function(r){return r.split('').map(function(ch){return ch==='X'?1:0;});});}
-function pool(g){var q=[0,0,0,0];for(var y=0;y<8;y++)for(var x=0;x<8;x++)q[(y<4?0:2)+(x<4?0:1)]+=g[y][x];return q.map(function(v){return v/16;});}
+function pool(g){var q=[0,0,0,0],h=N/2;for(var y=0;y<N;y++)for(var x=0;x<N;x++)q[(y<h?0:2)+(x<h?0:1)]+=g[y][x];return q.map(function(v){return v/(h*h);});}
 function inVec(g){return pool(g).map(function(v){return (v-0.5)*2;});}
 function act(s){return s>0?s:0.1*s;}
 function rnd(){return Math.random()*2-1;}
@@ -59,15 +60,15 @@ function step(S,t){if(t%5!==4)return;var lr=S.lr*0.05;
  if(S.lr>=9){var amp=(S.lr-8)*0.9;for(var l=0;l<3;l++)for(var i=0;i<LN[l];i++)for(var j=0;j<LN[l+1];j++)S.W[l][i][j]+=rnd()*amp*(l===2?1:0.5);}
  clampW(S);evalAll(S);fwd(S);S.epoch++;S.hist.push(S.loss);if(S.hist.length>40)S.hist.shift();}
 function draw(c,t,S){bg(c);if(!S.a)fwd(S);var ph=t%20,k=Math.min(3,Math.floor(ph/5)),q=(t>>1)%4,x0=pool(S.img);
- txt(c,'8x8 IMG > POOL > 4 > 6 > 6 > 3',4,4,INK);
+ txt(c,'16x16 IMG > POOL > 4 > 6 > 6 > 3',4,4,INK);
  // image + quadrant overlay
- box(c,IX-2,IY-2,8*PS+4,8*PS+4,INK,PAPER);
- for(var y=0;y<8;y++)for(var x=0;x<8;x++)if(S.img[y][x])px(c,IX+x*PS,IY+y*PS,PS,PS,INK);
+ box(c,IX-2,IY-2,N*PS+4,N*PS+4,INK,PAPER);
+ for(var y=0;y<N;y++)for(var x=0;x<N;x++)if(S.img[y][x])px(c,IX+x*PS,IY+y*PS,PS,PS,INK);
  px(c,IX+Q,IY,1,2*Q,MID);px(c,IX,IY+Q,2*Q,1,MID);
  var qx=IX+(q%2)*Q,qy=IY+(q>1?Q:0);box(c,qx-1,qy-1,Q+2,Q+2,RED);
- txt(c,'INPUT',4,36,MID);txt(c,S.edited?'EDITED':CLS[S.inp],4,108,S.edited?RED:INK);
- for(var i=0;i<4;i++){var cy=IY+(i>1?Q:0)+Q/2,ex=IX+8*PS+2;dline(c,ex,cy,LX[0]-7,nodeY(0,i),i===q?RED:L2C,i===q?1:3);if(i===q)H_7(c,IX+(i%2)*Q+Q,ex,cy,RED);}
- txt(c,'Q'+(q+1)+' '+(x0[q]*100|0)+'%',4,120,RED);txt(c,'CLICK TO',4,138,MID);txt(c,'DRAW',4,148,MID);
+ txt(c,'INPUT',4,34,MID);txt(c,S.edited?'EDITED':CLS[S.inp],4,114,S.edited?RED:INK);
+ for(var i=0;i<4;i++){var cy=IY+(i>1?Q:0)+Q/2,ex=IX+N*PS+2;dline(c,ex,cy,LX[0]-7,nodeY(0,i),i===q?RED:L2C,i===q?1:3);if(i===q)H_7(c,IX+(i%2)*Q+Q,ex,cy,RED);}
+ txt(c,'Q'+(q+1)+' '+(x0[q]*100|0)+'%',4,126,RED);txt(c,'DRAG TO',4,140,MID);txt(c,'DRAW',4,150,MID);
  // edges + pulses
  for(var l=0;l<3;l++)for(var i=0;i<LN[l];i++)for(var j=0;j<LN[l+1];j++){if(S.dead[l+':'+i]||S.dead[(l+1)+':'+j])continue;var w=S.W[l][i][j],ax=LX[l]+7,ay=nodeY(l,i),bx=LX[l+1]-7,by=nodeY(l+1,j);
   if(Math.abs(w)>0.4)dline(c,ax,ay,bx,by,w>0?L1C:PINK,w>0?1:2);
@@ -79,19 +80,21 @@ function draw(c,t,S){bg(c);if(!S.a)fwd(S);var ph=t%20,k=Math.min(3,Math.floor(ph
  txt(c,'POOL',70,22,MID);txt(c,'HIDDEN',138,22,MID);txt(c,'SOFTMAX',246,22,MID);
  box(c,52,164,94,32,INK,PAPER);for(var i=0;i<S.hist.length;i++){var h=Math.max(2,Math.min(24,S.hist[i]*12));px(c,56+i*2,192-h,2,h,i===S.hist.length-1?RED:INK);}
  txt(c,'SEES '+CLS[best]+' '+(S.p[best]*100|0)+'%',154,166,RED);txt(c,'EPOCH '+S.epoch+' ACC '+S.acc+'/3',154,177,INK);txt(c,'LOSS '+S.loss.toFixed(3),154,188,S.lr>=9?RED:INK);}
-function onCanvas(S,x,y){if(x>=IX&&x<IX+8*PS&&y>=IY&&y<IY+8*PS){var gx=Math.floor((x-IX)/PS),gy=Math.floor((y-IY)/PS);S.img[gy][gx]^=1;S.edited=true;fwd(S);return true;}
+function cell(x,y){if(x>=IX&&x<IX+N*PS&&y>=IY&&y<IY+N*PS)return [Math.floor((x-IX)/PS),Math.floor((y-IY)/PS)];return null;}
+function onDrag(S,x,y,first){var g=cell(x,y);if(!g)return false;if(first)S.paint=S.img[g[1]][g[0]]?0:1;if(S.img[g[1]][g[0]]===S.paint)return false;S.img[g[1]][g[0]]=S.paint;S.edited=true;fwd(S);return true;}
+function onCanvas(S,x,y){var g=cell(x,y);if(g){S.img[g[1]][g[0]]^=1;S.edited=true;fwd(S);return true;}
  for(var l=0;l<3;l++)for(var i=0;i<LN[l];i++){if(Math.abs(x-LX[l])<=9&&Math.abs(y-nodeY(l,i))<=9){var key=l+':'+i;S.dead[key]=!S.dead[key];fwd(S);evalAll(S);return true;}}return false;}
 function extras(S,self){var nd=Object.keys(S.dead).filter(function(k){return S.dead[k];}).length;return {
  classes:CLS.map(function(n,i){return {label:n,pick:function(){S.inp=i;S.img=toGrid(IMGS[n]);S.edited=false;fwd(S);self.bump();},bg:i===S.inp&&!S.edited?'#111111':'#ffffff',fg:i===S.inp&&!S.edited?'#ffffff':'#111111'};}),
- noise:function(){for(var n=0;n<6;n++){var y=Math.random()*8|0,x=Math.random()*8|0;S.img[y][x]^=1;}S.edited=true;fwd(S);self.bump();},
+ noise:function(){for(var n=0;n<24;n++){var y=Math.random()*N|0,x=Math.random()*N|0;S.img[y][x]^=1;}S.edited=true;fwd(S);self.bump();},
  lr:S.lr,setLr:function(e){S.lr=+e.target.value;self.bump();},lrLabel:(S.lr*0.05).toFixed(2)+(S.lr>=9?' — UNSTABLE':''),
  dropout:function(){S.dead={};for(var l=0;l<3;l++)for(var i=0;i<LN[l];i++)if(Math.random()<0.25)S.dead[l+':'+i]=true;fwd(S);evalAll(S);self.bump();},
  reset:function(){S.dead={};resetW(S);self.bump();},dropped:nd};}
 
 function controls(S,self){var e=extras(S,self);return [[{k:'label',t:'SAMPLE'}].concat(e.classes.map(function(c,i){return {k:'btn',t:c.label,on:c.pick,act:i===S.inp&&!S.edited};})).concat([{k:'btn',t:'+ NOISE',on:e.noise}]),
  [{k:'range',t:'LEARN RATE',min:1,max:10,step:1,v:e.lr,on:e.setLr,out:e.lrLabel},{k:'btn',t:'DROPOUT 25%',on:e.dropout},{k:'btn',t:'RESET',on:e.reset}]];}
-var hint='It trains on all three images. Click pixels in the image to draw your own and see what it thinks; click a neuron to knock it out.';
-return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, onHover: typeof onHover === 'function' ? onHover : null, controls: controls, hint: hint, H: typeof CH === 'function' ? CH : function () { return 200; } };
+var hint='It trains on all three 16x16 images. Click or drag on the image to draw your own and see what it thinks; click a neuron to knock it out.';
+return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, onHover: typeof onHover === 'function' ? onHover : null, onDrag: typeof onDrag === 'function' ? onDrag : null, controls: controls, hint: hint, H: typeof CH === 'function' ? CH : function () { return 200; } };
 })();
 SIMS[6] = (function () {
 // Routers are shown to people as R1..R7 (index + 1).
@@ -160,7 +163,7 @@ function controls(S,self){var e=extras(S,self);return [[{k:'select',t:'FROM',v:e
  [{k:'label',t:'TOGGLE'}].concat(e.routers.map(function(r,i){return {k:'btn',t:r.label,on:r.pick,act:!!S.down[i],danger:true};})),
  [{k:'btn',t:e.bgLabel,on:e.toggleBg,act:S.bg},{k:'btn',t:'SEND BURST',on:e.burst},{k:'btn',t:'RESTORE ALL',on:e.heal}]];}
 var hint='Send a packet and watch its ACK come back (hollow squares are ACKs). Hover or tap any packet for its details; take routers down mid-flight to force a reroute.';
-return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, onHover: typeof onHover === 'function' ? onHover : null, controls: controls, hint: hint, H: typeof CH === 'function' ? CH : function () { return 200; } };
+return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, onHover: typeof onHover === 'function' ? onHover : null, onDrag: typeof onDrag === 'function' ? onDrag : null, controls: controls, hint: hint, H: typeof CH === 'function' ? CH : function () { return 200; } };
 })();
 SIMS[5] = (function () {
 var PR={'+':1,'-':1,'*':2,'/':2},OPN={'+':'add','-':'sub','*':'mul','/':'div'};
@@ -199,7 +202,7 @@ function extras(S,self){return {expr:S.expr,setExpr:function(e){S.expr=e.target.
 function controls(S,self){var e=extras(S,self);return [[{k:'text',t:'EXPR',v:e.expr,on:e.setExpr},{k:'btn',t:e.foldLabel,on:e.toggleFold,act:S.fold}],
  [{k:'label',t:'TRY'}].concat(e.presets.map(function(p){return {k:'btn',t:p.label,on:p.pick};}))];}
 var hint='Type any expression with + - * / and parentheses.';
-return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, onHover: typeof onHover === 'function' ? onHover : null, controls: controls, hint: hint, H: typeof CH === 'function' ? CH : function () { return 200; } };
+return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, onHover: typeof onHover === 'function' ? onHover : null, onDrag: typeof onDrag === 'function' ? onDrag : null, controls: controls, hint: hint, H: typeof CH === 'function' ? CH : function () { return 200; } };
 })();
 SIMS[4] = (function () {
 var LAT={ADD:1,MUL:3,LD:4,BR:1,ST:1},PROG=['LD','ADD','MUL','ADD','ST','BR'];
@@ -231,7 +234,7 @@ function extras(S,self){return {ops:['ADD','MUL','LD','BR'].map(function(o){retu
 
 function controls(S,self){var e=extras(S,self);return [[{k:'label',t:'INJECT'}].concat(e.ops.map(function(o){return {k:'btn',t:o.label,on:o.pick};})).concat([{k:'btn',t:e.predLabel,on:e.togglePred,act:S.pred},{k:'btn',t:'RESET',on:e.reset}])];}
 var hint='$ = cache miss, ! = mispredicted branch. Turn the predictor off and watch IPC fall.';
-return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, onHover: typeof onHover === 'function' ? onHover : null, controls: controls, hint: hint, H: typeof CH === 'function' ? CH : function () { return 200; } };
+return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, onHover: typeof onHover === 'function' ? onHover : null, onDrag: typeof onDrag === 'function' ? onDrag : null, controls: controls, hint: hint, H: typeof CH === 'function' ? CH : function () { return 200; } };
 })();
 SIMS[3] = (function () {
 var ST=['IDLE','FETCH','EXEC','WB'];
@@ -262,7 +265,7 @@ function extras(S,self){return {rstLabel:'RST '+(S.rst?'1':'0'),toggleRst:functi
 function controls(S,self){var e=extras(S,self);return [[{k:'btn',t:e.rstLabel,on:e.toggleRst,act:!!S.rst,danger:true},{k:'btn',t:e.validLabel,on:e.toggleValid,act:!!S.valid},{k:'btn',t:'INJECT GLITCH',on:e.glitch}],
  [{k:'range',t:'CLOCK',min:50,max:200,step:5,v:e.mhz,on:e.setMhz,out:e.mhz+' MHz'}]];}
 var hint='Overclock past ~104 MHz and negative slack corrupts Q.';
-return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, onHover: typeof onHover === 'function' ? onHover : null, controls: controls, hint: hint, H: typeof CH === 'function' ? CH : function () { return 200; } };
+return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, onHover: typeof onHover === 'function' ? onHover : null, onDrag: typeof onDrag === 'function' ? onDrag : null, controls: controls, hint: hint, H: typeof CH === 'function' ? CH : function () { return 200; } };
 })();
 SIMS[2] = (function () {
 // Canvas height depends on the view: the lookahead array needs more room to draw every wire.
@@ -409,7 +412,7 @@ function controls(S,self){var e=extras(S,self);return [[{k:'label',t:'VIEW'}].co
  [{k:'label',t:'B'}].concat(e.bbits.map(function(b){return {k:'btn',t:b.label,on:b.pick,act:b.bg==='#111111'};})),
  [{k:'btn',t:e.cinLabel,on:e.toggleCin,act:!!S.cin},{k:'btn',t:e.widthLabel,on:e.toggleWidth},{k:'label',t:e.sumLabel}]];}
 var hint='Gate views light each XOR / AND / OR as its output settles, one gate delay per step. Red = 1; a dot joins wires, a plain crossing does not. In the lookahead view each row ANDs the signals it has dots on.';
-return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, onHover: typeof onHover === 'function' ? onHover : null, controls: controls, hint: hint, H: typeof CH === 'function' ? CH : function () { return 200; } };
+return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, onHover: typeof onHover === 'function' ? onHover : null, onDrag: typeof onDrag === 'function' ? onDrag : null, controls: controls, hint: hint, H: typeof CH === 'function' ? CH : function () { return 200; } };
 })();
 SIMS[1] = (function () {
 var VTH=0.45,K=2.0,LAM=0.1;
@@ -441,5 +444,5 @@ function extras(S,self){return {vgs:S.vgs,vds:S.vds,setVgs:function(e){S.vgs=+e.
 function controls(S,self){var e=extras(S,self);return [[{k:'range',t:'VGS',min:0,max:1.2,step:0.01,v:e.vgs,on:e.setVgs,out:e.vgsLabel},{k:'range',t:'VDS',min:0,max:1.2,step:0.01,v:e.vds,on:e.setVds,out:e.vdsLabel}],
  [{k:'btn',t:e.sweepLabel,on:e.toggleSweep,act:S.sweep}]];}
 var hint='Raise Vgs past 0.45 V to form the channel; raise Vds past Vgs−Vth to pinch it off.';
-return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, onHover: typeof onHover === 'function' ? onHover : null, controls: controls, hint: hint, H: typeof CH === 'function' ? CH : function () { return 200; } };
+return { initSim: initSim, step: step, draw: draw, onCanvas: onCanvas, onHover: typeof onHover === 'function' ? onHover : null, onDrag: typeof onDrag === 'function' ? onDrag : null, controls: controls, hint: hint, H: typeof CH === 'function' ? CH : function () { return 200; } };
 })();
