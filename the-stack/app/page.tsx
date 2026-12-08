@@ -1,4 +1,5 @@
 import StackClient from '@/components/StackClient';
+import SimPanel from '@/components/SimPanel';
 
 const STACK_ROWS = [
   ['L7', 'Application', 'EDA tooling · APIs · ML pipelines · CUDA'],
@@ -130,6 +131,7 @@ export default function Page() {
               </div>
             </div>
           </div>
+          <SimPanel layer={7} />
         </section>
 
         {/* ── L6 ── */}
@@ -152,6 +154,7 @@ export default function Page() {
               </div>
             </div>
           </div>
+          <SimPanel layer={6} />
         </section>
 
         {/* ── L5 ── */}
@@ -184,6 +187,7 @@ export default function Page() {
               </div>
             </div>
           </div>
+          <SimPanel layer={5} />
         </section>
 
         {/* ── L4 ── */}
@@ -206,6 +210,7 @@ export default function Page() {
               </div>
             </div>
           </div>
+          <SimPanel layer={4} />
         </section>
 
         {/* ── L3 ── */}
@@ -228,6 +233,7 @@ export default function Page() {
               </div>
             </div>
           </div>
+          <SimPanel layer={3} />
         </section>
 
         {/* ── L2 ── */}
@@ -267,6 +273,7 @@ export default function Page() {
               </div>
             </div>
           </div>
+          <SimPanel layer={2} />
         </section>
 
         {/* ── L1 ── */}
@@ -284,6 +291,7 @@ export default function Page() {
               </div>
             </div>
           </div>
+          <SimPanel layer={1} />
         </section>
 
         {/* ── INTERESTS ── */}
