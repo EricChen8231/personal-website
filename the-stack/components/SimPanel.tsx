@@ -9,7 +9,8 @@ type Ctrl =
   | { k: 'label'; t: string }
   | { k: 'btn'; t: string; on: () => void; act?: boolean; danger?: boolean }
   | { k: 'range'; t: string; min: number; max: number; step: number; v: number; on: (e: { target: { value: string } }) => void; out: string }
-  | { k: 'text'; t: string; v: string; on: (e: { target: { value: string } }) => void };
+  | { k: 'text'; t: string; v: string; on: (e: { target: { value: string } }) => void }
+  | { k: 'select'; t: string; v: number; opts: { v: number; t: string }[]; on: (e: { target: { value: string } }) => void };
 
 type Sim = {
   initSim: () => Record<string, unknown>;
@@ -117,6 +118,14 @@ export default function SimPanel({ layer }: { layer: number }) {
                   <input type="range" min={c.min} max={c.max} step={c.step} value={c.v}
                     onChange={e => c.on({ target: { value: e.target.value } })} />
                   <span className="sim-out">{c.out}</span>
+                </label>
+              );
+              if (c.k === 'select') return (
+                <label className="sim-select" key={ci}>
+                  <span className="sim-label">{c.t}</span>
+                  <select value={c.v} onChange={e => c.on({ target: { value: e.target.value } })}>
+                    {c.opts.map(o => <option key={o.v} value={o.v}>{o.t}</option>)}
+                  </select>
                 </label>
               );
               return (
