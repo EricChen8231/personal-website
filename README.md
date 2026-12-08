@@ -22,7 +22,7 @@ A retro RPG look in black, white and one signal red, with light and dark themes.
 
 | Layer | Simulation | Things to try |
 |---|---|---|
-| **L7** Application | A tiny neural net classifies a **16×16 image**: 2×2 average pool → 4 → 6 → 6 → 3 softmax. It trains on cat, dog and bird samples with backprop. | Pick a sample, drag on the image to draw your own, add noise, raise the learning rate until training goes unstable, click neurons to knock them out |
+| **L7** Application | A tiny neural net classifies a **16×16 image**, pooled to 8×8 → 6 → 6 → 3 softmax. It trains with backprop on shifted, resized and noisy copies of a cat, dog and bird, plus scribbles labelled "none of these", and reports accuracy on 24 test copies it never trains on. Label smoothing and weight decay keep its confidence honest. | Clear the image and draw your own (it never trains on it), add noise, raise the learning rate until training goes unstable, click neurons or pool cells to knock them out |
 | **L6** Network | Seven routers R1–R7 with shortest-path (BFS) routing. Every delivered packet sends an **ACK** back. | Send a packet from any router to any other, take routers down mid-flight to force a reroute, hover or tap a packet for its ID, type, hop, TTL and age |
 | **L5** Compilation | A mini compiler: lexer → precedence-climbing parser → RISC-V-style assembly with register reuse. | Type any expression with `+ - * /` and parentheses, toggle constant folding |
 | **L4** Architecture | A pipeline with dependency stalls, cache misses, branch mispredicts (wrong-path instructions get squashed) and in-order commit. | Inject ADD / MUL / LD / BR, turn the branch predictor off and watch IPC drop |
