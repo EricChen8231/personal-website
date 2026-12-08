@@ -303,16 +303,12 @@ export default function Page() {
             <div className="section-sub">the non-technical side</div>
             <div className="project-list interest-list">
               <div className="project-item">
-                <div className="project-name">Poker — NLH &amp; PLO4</div>
-                <div className="project-desc">Working through GTO solver outputs (GTOWizard) and range construction. The PLO4 constraint rewards combinatorial thinking. Jane Street puzzle energy.</div>
+                <div className="project-name">Poker</div>
+                <div className="project-desc">I enjoy playing poker.</div>
               </div>
               <div className="project-item">
                 <div className="project-name">Puzzles &amp; Problem Sets</div>
                 <div className="project-desc">Jane Street monthly puzzles, competitive programming, and the occasional AoC. Enjoy problems where the elegant solution is orders of magnitude faster than brute force.</div>
-              </div>
-              <div className="project-item">
-                <div className="project-name">The Showdown — Live Tournament</div>
-                <div className="project-desc">Recently attended The Showdown poker tournament. Live poker adds a layer the solvers can&apos;t fully capture — physical tells, table dynamics, real-time range adjustments under pressure.</div>
               </div>
             </div>
           </div>
