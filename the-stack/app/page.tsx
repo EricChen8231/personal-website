@@ -31,7 +31,7 @@ export default function Page() {
               <div className="hero-meta">USC Viterbi · B.S. CECS · M.S. ECE · Los Angeles</div>
               <div className="hero-status">
                 <span className="blink-dot" aria-hidden="true">■</span>
-                Joining Intel full-time in 2027 · incoming CPU Physical Design intern
+                Incoming CPU Physical Design intern · joining Intel full-time in 2027
               </div>
               <div className="hero-skills">{HERO_TAGS.join(' · ')}</div>
               <div className="hero-prompt">
@@ -89,6 +89,7 @@ export default function Page() {
               <span className="tag">CP · CS353</span>
             </div>
           </div>
+          <SimPanel layer={0} />
         </section>
 
         {/* ── L7 ── */}

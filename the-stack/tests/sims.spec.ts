@@ -100,4 +100,20 @@ test.describe('Interactive layer sims', () => {
     await sim.getByRole('button', { name: 'CLEAR' }).click();
     await expect(bird).not.toHaveAttribute('aria-pressed', 'true');
   });
+  test('quest map walks between stops', async ({ page }) => {
+    await page.goto('./');
+    const sim = page.locator('[data-sim="0"]');
+    await sim.scrollIntoViewIfNeeded();
+    await expect(sim.locator('canvas')).toBeVisible();
+    const go = sim.locator('select');
+    const start = Number(await go.inputValue());
+    await sim.getByRole('button', { name: 'NEXT >' }).click();
+    await expect(go).toHaveValue(String(Math.min(6, start + 1)));
+    await sim.getByRole('button', { name: '< PREV' }).click();
+    await expect(go).toHaveValue(String(start));
+    await go.selectOption({ label: 'MUJI USA' });
+    await expect(go).toHaveValue('1');
+    await sim.getByRole('button', { name: 'YOU ARE HERE' }).click();
+    await expect(sim.getByRole('button', { name: 'YOU ARE HERE' })).toHaveAttribute('aria-pressed', 'true');
+  });
 });
